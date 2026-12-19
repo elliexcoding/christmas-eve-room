@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <path id="arm" d="M0 0V-29M-7-22 0-15 7-22M-6-12 0-6 6-12" fill="none" stroke="#ffecc1" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+    <g id="flake">
+      <use href="#arm"/><use href="#arm" transform="rotate(60)"/>
+      <use href="#arm" transform="rotate(120)"/><use href="#arm" transform="rotate(180)"/>
+      <use href="#arm" transform="rotate(240)"/><use href="#arm" transform="rotate(300)"/>
+    </g>
+    <path id="star" fill="#ffd787" d="M0-12Q1-1 9 0Q1 1 0 12Q-1 1-9 0Q-1-1 0-12"/>
+  </defs>
+  <g opacity=".76">
+    <use href="#flake" transform="translate(40 40) rotate(12)"/>
+    <use href="#flake" transform="translate(120 120) rotate(42) scale(.8)"/>
+    <use href="#star" x="120" y="40"/><use href="#star" x="40" y="120"/>
+    <g fill="#ffc981">
+      <circle cx="80" cy="15" r="2.5"/><circle cx="15" cy="80" r="2.5"/>
+      <circle cx="94" cy="68" r="2"/><circle cx="147" cy="15" r="2"/>
+      <circle cx="68" cy="148" r="2"/><circle cx="73" cy="98" r="2"/>
+    </g>
+  </g>
+</svg>

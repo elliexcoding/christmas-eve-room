@@ -1,0 +1,120 @@
+import * as T from 'three'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { place, group, type Update } from './model'
+import { furniture } from './furniture'
+import { room } from './room'
+import { christmasTheme } from './theme'
+import { hearth } from './hearth'
+import { tree } from './tree'
+import { decorations } from './decorations'
+import { elfGame } from './elfGame'
+
+const canvas = document.querySelector<HTMLCanvasElement>('#scene')!
+if (!canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' })) {
+  const message = document.createElement('p')
+  message.className = 'scene-error'
+  message.textContent =
+    'This scene needs WebGL 2. Enable hardware acceleration in your browser and reload the page.'
+  canvas.replaceWith(message)
+  throw new Error('WebGL 2 unavailable')
+}
+const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
+renderer.shadowMap.enabled = true
+renderer.shadowMap.type = T.PCFShadowMap
+renderer.shadowMap.autoUpdate = false
+renderer.shadowMap.needsUpdate = true
+const scene = new T.Scene()
+scene.background = new T.Color('#171630')
+const pmrem = new T.PMREMGenerator(renderer)
+const studio = new RoomEnvironment()
+scene.environment = pmrem.fromScene(studio).texture
+scene.environmentIntensity = 0.115
+studio.dispose()
+pmrem.dispose()
+scene.add(new T.HemisphereLight(0xffddb9, 0xc36252, 0.36))
+const key = place(scene, new T.DirectionalLight(0xffcd91, 0.55), [-4, 7, 5])
+key.castShadow = true
+key.shadow.mapSize.set(2048, 2048)
+Object.assign(key.shadow.camera, { left: -9, right: 9, top: 8, bottom: -8, near: 0.1, far: 24 })
+key.shadow.camera.updateProjectionMatrix()
+key.shadow.normalBias = 0.019
+key.shadow.bias = -0.00025
+key.shadow.radius = 4
+const motion = matchMedia('(prefers-reduced-motion: reduce)')
+const windowLight = place(scene, new T.PointLight(0x87c4ff, 12, 7), [4.3, 3.1, -0.6])
+const updates: Update[] = []
+const theme = christmasTheme(scene, canvas, windowLight, motion, () => {
+  renderer.shadowMap.needsUpdate = true
+  if (motion.matches) scheduleFrame()
+})
+const builders: Record<string, (root: T.Group) => Update | void> = {
+  room: (root) => room(root, theme.wall),
+  hearth,
+  tree: (root) => tree(root, theme.space),
+  furniture,
+  decorations,
+}
+for (const [name, build] of Object.entries(builders)) {
+  const root = group(scene)
+  root.name = name
+  const update = build(root)
+  if (update) updates.push(update)
+}
+const camera = new T.PerspectiveCamera(34, 1, 0.1, 100)
+const pointer = new T.Vector2()
+const offset = new T.Vector2()
+function resize() {
+  const { clientWidth: w, clientHeight: h } = canvas
+  const aspect = w / h
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(3500000 / (w * h))))
+  renderer.setSize(w, h, false)
+  camera.aspect = aspect
+  // Fit the room width in portrait. Keep the wreath and the open book in view on wide screens.
+  const width = T.MathUtils.mapLinear(T.MathUtils.clamp(aspect, 0.55, 1.5), 0.55, 1.5, 12.3, 13.35)
+  camera.fov = T.MathUtils.radToDeg(2 * Math.atan(Math.max(0.338, width / (2 * 12 * aspect))))
+  camera.updateProjectionMatrix()
+}
+function render(seconds: number, x: number, y: number) {
+  camera.position.set(x * 0.32, 3.6 + y * 0.17, 12)
+  camera.lookAt(0, 2.05, 0)
+  theme.fly(camera, seconds)
+  camera.updateMatrixWorld()
+  theme.update(camera, seconds)
+  updateElf(camera, seconds)
+  for (const update of updates) update(seconds)
+  renderer.render(scene, camera)
+}
+
+let pendingFrame = 0
+
+function frame(ms: number) {
+  if (motion.matches) {
+    pointer.set(0, 0)
+    offset.set(0, 0)
+    render(0, 0, 0)
+    return
+  }
+  offset.lerp(pointer, 0.045)
+  render(ms * 0.001, offset.x, offset.y)
+  pendingFrame = requestAnimationFrame(frame)
+}
+
+function scheduleFrame() {
+  cancelAnimationFrame(pendingFrame)
+  if (!document.hidden) pendingFrame = requestAnimationFrame(frame)
+}
+
+canvas.addEventListener('pointermove', (e) => {
+  if (motion.matches) return
+  pointer.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2)
+})
+canvas.addEventListener('pointerleave', () => pointer.set(0, 0))
+window.addEventListener('resize', () => {
+  resize()
+  scheduleFrame()
+})
+document.addEventListener('visibilitychange', scheduleFrame)
+motion.addEventListener('change', scheduleFrame)
+const updateElf = elfGame(scene, scheduleFrame)
+resize()
+scheduleFrame()

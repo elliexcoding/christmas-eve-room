@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#201416" />
+    <title>Christmas Eve</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas
+      id="scene"
+      role="img"
+      aria-label="Christmas Eve by the fire. Three stockings hang beneath a wreath. Candles and tree lights glow as snow falls outside."
+    ></canvas>
+    <nav id="menu-overlay" aria-label="Christmas games and scenery">
+      <button id="elf-start" type="button" aria-label="Play The Naughty Elf" hidden>
+        <span>The Naughty Elf</span>
+      </button>
+      <button id="theme-switch" type="button" hidden>
+        <span aria-hidden="true"></span>
+      </button>
+      <section id="elf-controls" aria-label="The Naughty Elf" tabindex="-1" hidden>
+        <strong id="elf-message" role="status"></strong>
+        <button type="button" id="elf-action">Hint</button>
+        <button type="button" id="elf-end">End game</button>
+      </section>
+      <button id="elf-target" type="button" aria-label="Found the elf" hidden></button>
+    </nav>
+    <button type="button" id="skip-flight" hidden>Skip flight</button>
+    <dialog id="elf-level" aria-labelledby="elf-title">
+      <h1 id="elf-title">The Naughty Elf</h1>
+      <p>Choose a level and find the elf together.</p>
+      <button id="elf-easy" type="button" autofocus>
+        <strong>Easy</strong> Little Helpers
+        <small>Full-sized elf. Hints straight away.</small>
+      </button>
+      <button id="elf-hard" type="button">
+        <strong>Hard</strong> Expert Elf Hunters
+        <small>Smaller elf. Hints after 15 seconds.</small>
+      </button>
+      <button id="elf-back" type="button">Back to the room</button>
+    </dialog>
+    <div id="gift-wrap" hidden aria-hidden="true">
+      <div class="paper"></div>
+      <div class="paper"></div>
+      <div class="ribbon"></div>
+      <div class="bow"></div>
+    </div>
+    <noscript>Enable JavaScript to see the Christmas scene.</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

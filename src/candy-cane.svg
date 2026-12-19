@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <defs>
+    <pattern id="stripes" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-29)">
+      <rect width="8" height="8" fill="#fff9de"/>
+      <path fill="#df1638" d="M0 0H8V4H0z"/>
+      <path fill="#a90629" d="M0 3H8V4H0z"/>
+    </pattern>
+    <path id="arrow" d="M3 2 26 14 16 16.5 21.5 26.5 15.5 29.5 10 19 4 25Z"/>
+  </defs>
+  <g stroke-linejoin="round">
+    <use href="#arrow" stroke="#391124" stroke-width="3.6"/>
+    <use href="#arrow" fill="url(#stripes)" stroke="#ffe5a0" stroke-width="1.5"/>
+    <path fill="#168451" stroke="#092f26" stroke-width="1.2" d="M18 22Q19 17 23 17L23 19 28 18 26 22 28 23Q24 26 18 22Z"/>
+    <path fill="#30ad66" stroke="#092f26" stroke-width="1.2" d="M19 23Q25 22 26 26L24 26 24 30 20 28 19 29Q17 27 19 23Z"/>
+    <g stroke="#79152b" stroke-width=".9" fill="#ff3144">
+      <circle cx="16" cy="22" r="2.5"/>
+      <circle cx="19.8" cy="23.5" r="2.4"/>
+    </g>
+    <circle cx="15.4" cy="21.1" r=".9" fill="#fff5b8"/>
+  </g>
+</svg>

@@ -1,0 +1,207 @@
+import * as T from 'three'
+import {
+  ball,
+  batch,
+  box,
+  brass,
+  cylinder,
+  glow,
+  gold,
+  group,
+  line,
+  lit,
+  mesh,
+  pi,
+  place,
+  randomSource,
+  ruby,
+  shadow,
+  texture,
+  type Finish,
+  type Point,
+} from './model'
+import { light } from './festive'
+
+function star(p: T.Group, at: Point, r: number) {
+  const b = group(p, at)
+  const points: number[] = []
+  for (let i = 0; i < 10; i++) {
+    const a = pi / 2 + (i * pi) / 5,
+      d = i % 2 ? r * 0.44 : r
+    points.push(Math.cos(a) * d, Math.sin(a) * d, 0)
+  }
+
+  for (let i = 0; i < 10; i++) {
+    const face = new T.BufferGeometry()
+    const j = (i + 1) % 10
+    face.setAttribute(
+      'position',
+      new T.Float32BufferAttribute(
+        [0, 0, 0.14, ...points.slice(i * 3, i * 3 + 3), ...points.slice(j * 3, j * 3 + 3)],
+        3,
+      ),
+    )
+    face.computeVertexNormals()
+    mesh(b, face, lit(i % 2 ? '#fff4aa' : '#ffb62b'), [0, 0, 0])
+  }
+  glow(b, [0, 0, 0.16], 1.83, '#ff9f29', 0.72)
+}
+// Each skirt curves down into a ring of overlapping branch tips.
+function branches(p: T.Group, y: number, r: number, h: number, index: number) {
+  const geo = new T.CylinderGeometry(0.045, r, h, 96, 12, true)
+  const pos = geo.attributes.position
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i),
+      z = pos.getZ(i),
+      t = 0.5 - pos.getY(i) / h
+    const a = Math.atan2(z, x) + index * 1.72
+    const lobe = Math.cos(a * (16 - index)) * 0.5 + 0.5
+    const edge = t ** 3
+    const scale = 0.84 + 0.16 * t + (0.13 * lobe - 0.065 + 0.03 * Math.cos(a * 7)) * edge
+    pos.setXYZ(i, x * scale, pos.getY(i) + edge * (0.16 - 0.29 * lobe) * Math.sqrt(r), z * scale)
+  }
+  geo.computeVertexNormals()
+  const mat = new T.MeshStandardMaterial({
+    color: ['#07503b', '#0b583e', '#116341'][index % 3],
+    side: T.DoubleSide,
+  })
+  mesh(p, geo, mat, [0, y + h / 2, 0])
+  cylinder(p, '#063124', r * 0.98, 0.02, 0.175, [0, y - 0.047, 0], 48)
+}
+function wrapping(bg: string, fg: string) {
+  const map = texture(256, 256, (c) => {
+    c.fillStyle = bg
+    c.fillRect(0, 0, 256, 256)
+    c.strokeStyle = fg
+    c.lineWidth = 2.6
+    for (let i = 0; i < 6; i++)
+      for (let j = 0; j < 6; j++) {
+        c.save()
+        c.translate(((i + 0.5) * 256) / 6, ((j + 0.5) * 256) / 6)
+        for (let k = 0; k < 6; k++) {
+          c.rotate(pi / 3)
+          c.beginPath()
+          c.moveTo(0, 0)
+          c.lineTo(0, 13)
+          c.moveTo(-4, 10)
+          c.lineTo(0, 6)
+          c.lineTo(4, 10)
+          c.stroke()
+        }
+        c.restore()
+      }
+  })
+  return new T.MeshStandardMaterial({ map })
+}
+function gift(p: T.Group, mat: Finish, ribbon: Finish, at: Point, w: number, h: number, angle: number) {
+  const b = group(p, at)
+  b.rotation.y = angle
+  const d = w * 0.82
+  shadow(b, [0, 0.012, 0], w * 1.9, d * 1.92)
+  box(b, mat, [w, h, d], [0, h / 2, 0], 0.026)
+  box(b, mat, [w + 0.04, 0.125, d + 0.04], [0, h - 0.045, 0], 0.014)
+  box(b, ribbon, [0.135, h + 0.035, d + 0.052], [0, h / 2 + 0.008, 0], 0.009)
+  box(b, ribbon, [w + 0.052, h + 0.044, 0.131], [0, h / 2 + 0.009, 0], 0.009)
+  for (const s of [-1, 1]) {
+    line(b, ribbon, 0.037, [
+      [0, h + 0.06, 0],
+      [s * 0.19, h + 0.24, 0.03],
+      [s * 0.29, h + 0.145, 0],
+      [s * 0.195, h + 0.082, 0],
+      [0, h + 0.06, 0],
+    ])
+  }
+  ball(b, ribbon, 0.078, [0, h + 0.088, 0])
+}
+function cane(p: T.Group, at: Point, angle: number) {
+  const b = group(p, at)
+  b.rotation.z = angle
+  const path: Point[] = [
+    [0, -0.23, 0],
+    [0, 0.04, 0],
+    [0.018, 0.167, 0],
+    [0.104, 0.194, 0],
+    [0.154, 0.125, 0],
+  ]
+  line(b, '#fff3ce', 0.034, path)
+  const curve = new T.CatmullRomCurve3(path.map((q) => new T.Vector3(...q)))
+  for (let i = 0; i < 8; i++) {
+    const a = curve.getPointAt(i / 8),
+      v = curve.getTangentAt(i / 8)
+    const band = cylinder(b, ruby, 0.035, 0.035, 0.038, a.toArray(), 10)
+    band.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), v)
+  }
+}
+export function tree(root: T.Group, space: T.Group) {
+  const p = group(root, [-3.94, 0, 0.19])
+  const planets = group(space, p.position.toArray())
+  const colours = ['#67e9ff', '#ec9dff', '#8f98ff', '#64ffcb'].map(
+    (color) => new T.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.3 }),
+  )
+  const rnd = randomSource(25)
+  const halos: T.SpriteMaterial[] = []
+  cylinder(p, '#4d291c', 0.16, 0.24, 1.67, [0, 0.84, 0])
+  shadow(p, [0, 0.017, 0], 5.3, 4.1, 1)
+  const ivory = new T.MeshStandardMaterial({ color: '#fff2d2', metalness: 0.2, roughness: 0.28 })
+  for (let i = 0; i < 7; i++) {
+    const r = 1.68 - i * 0.214,
+      y = 0.71 + i * 0.558,
+      h = i === 6 ? 0.72 : 1.53 - i * 0.102
+    branches(p, y, r, h, i)
+    const cord: Point[] = []
+    for (let j = 0; j < 81; j++) {
+      const a = (pi * 2 * j) / 80,
+        dy = 0.16 + 0.12 * Math.sin(4 * a + i * 2.6)
+      const radius = r * (1 - dy / h) + 0.062
+      const pt: Point = [Math.sin(a) * radius, y + dy, Math.cos(a) * radius]
+      cord.push(pt)
+      if (j % (i < 3 ? 2 : 4) === 0 && Math.cos(a) > -0.55) {
+        const bulb = light(p, pt, 0.033 + rnd() * 0.012)
+        halos.push(bulb.material)
+      }
+    }
+    line(p, '#b47826', 0.011, cord)
+    const n = Math.round(r * 5.7)
+    for (let j = 0; j < n; j++) {
+      const a = -1.45 + ((j + rnd() * 0.5) * 3.3) / n
+      const dy = 0.185 + rnd() * 0.163
+      const radius = r * (1 - dy / h) + 0.134
+      const at: Point = [Math.sin(a) * radius, y + dy, Math.cos(a) * radius]
+      if (j % 4 === 1 && i < 5) {
+        cane(p, at, rnd() - 0.5)
+        continue
+      }
+      const size = 0.095 + rnd() * 0.06
+      ball(p, [ruby, gold, ivory, ruby, gold][(j + i * 2) % 5], size, at)
+      if ((j + i) % 2 === 0) {
+        const planet = group(planets, at)
+        planet.rotation.z = i % 2 ? 0.38 : -0.39
+        ball(planet, colours[(i + Math.floor(j / 2)) % colours.length], size * 1.06, [0, 0, 0])
+        mesh(planet, new T.TorusGeometry(size * 1.56, 0.015, 8, 36), lit('#ffdd87'), [0, 0, 0])
+          .rotation.x = 1.23
+      }
+      cylinder(p, brass, 0.034, 0.04, 0.05, [at[0], at[1] + size, at[2]], 10)
+    }
+  }
+  star(p, [0, 5.01, 0], 0.393)
+  place(p, new T.PointLight(0xffab43, 3.55, 4.4), [0.29, 2.02, 1.82])
+  place(p, new T.PointLight(0xffba51, 1.76, 2.75), [0, 4.92, 0.48])
+  const red = wrapping('#9e1824', '#ffbe72'),
+    paper = wrapping('#f6d298', '#a54825')
+  gift(p, red, gold, [-0.79, 0, 1.07], 1.16, 0.92, 0.22)
+  gift(p, '#1e6556', gold, [0.61, 0, 1.33], 1.12, 0.72, -0.29)
+  gift(p, paper, ruby, [1.39, 0, 0.93], 0.7, 0.99, 0.29)
+  gift(p, '#bd162c', gold, [1.13, 0.023, 2.05], 0.92, 0.51, -0.1)
+  gift(p, paper, ruby, [-0.21, 0, 1.95], 0.81, 0.66, 0.19)
+  gift(p, '#c3262e', ivory, [0.55, 0.74, 1.33], 0.59, 0.39, 0.16)
+  batch(p)
+  batch(planets)
+
+  // Keep each bulb lit and vary only its surrounding glow.
+  return (t: number) => {
+    halos.forEach((halo, i) => {
+      const speed = 1.2 + (i % 5) * 0.17
+      halo.opacity = 0.74 + 0.18 * Math.sin(t * speed + i * 2.4)
+    })
+  }
+}

@@ -1,0 +1,80 @@
+# Christmas Eve
+
+A 3D Christmas room built with Three.js, TypeScript and Vite. The scene generates its models and textures locally.
+
+[Play Christmas Eve](https://elliexcoding.github.io/christmas-eve-room/)
+
+![A candlelit fireplace, a Christmas tree and a snowy cottage](preview.png)
+
+## Run locally
+
+Use Node.js 24, pnpm and a browser with WebGL 2. Run these commands in the project directory.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run dev
+```
+
+Open the address that Vite prints. Move the pointer to change the viewpoint slightly.
+The system setting for reduced motion stops the animation and camera movement.
+
+Run `pnpm run build` to check the types and build the site in `dist/`.
+Run `pnpm run preview` to serve that build locally.
+
+## Switch the room theme
+
+Select the framed planet above the snowboard to visit **Christmas in space**.
+The room lifts off and lands on the Moon in about six seconds.
+Select **Skip flight** or press Escape to land immediately.
+Reduced motion skips the flight. Select the framed tree to return to the snowy cottage immediately.
+The picture shows the other theme. The menu supports Tab and Enter.
+The browser remembers your choice in this tab if session storage is available.
+
+## Extend the scene
+
+Register a new function in `builders` in [src/main.ts](src/main.ts).
+Each function receives its own named Three.js group.
+Add models to that group and optionally return an update function that receives time in seconds.
+
+- [room.ts](src/room.ts) builds the walls, floor, ceiling and window frame.
+- [theme.ts](src/theme.ts) switches the window view, wallpaper and tree decorations.
+- [landscape.ts](src/landscape.ts) builds the winter view and animates the snow.
+- [flight.ts](src/flight.ts) animates the camera, window light and stars using the timings in [flightPose.ts](src/flightPose.ts).
+- [moon.ts](src/moon.ts) draws the lunar landscape and builds the rocket.
+- [hearth.ts](src/hearth.ts) builds the fireplace, stockings and wreath, and animates the flames, sparks and lighting.
+- [tree.ts](src/tree.ts) builds the tree and presents.
+- [decorations.ts](src/decorations.ts) adds the toys, open storybook and snowboard.
+- [furniture.ts](src/furniture.ts) builds the armchair and table.
+- [festive.ts](src/festive.ts) and [model.ts](src/model.ts) provide reusable decorations, shapes and materials.
+
+The floor is at `y = 0`. Positive Z points towards the camera.
+Keep objects that need their own movement or input outside groups passed to `batch()`.
+This function combines fixed meshes that share a material, so they lose their individual identities.
+The renderer calculates shadows once. Set `renderer.shadowMap.needsUpdate` when a shadow caster moves.
+
+The wreath above the fireplace is free for another game.
+To give it a launcher, add a link or button to `#menu-overlay` in [index.html](index.html) and project the wreath's position onto it every frame, as [elfGame.ts](src/elfGame.ts) does for the elf.
+
+## Visual checks
+
+Check the scene in landscape and portrait orientations.
+Confirm that the fire stays inside the arch and snow stays outside the window.
+Enable reduced motion and check that the scene stays still after a resize.
+
+## Play The Naughty Elf
+
+Select the elf or the green label below the fireplace. Choose a level.
+
+- **Easy — Little Helpers** gives you a full-sized elf in more visible positions. Hints are available immediately.
+- **Hard — Expert Elf Hunters** hides more of the elf. His size varies from 65% to 90%, and his hat can turn green.
+  Hints become available 15 seconds after the wrapping paper clears.
+
+On small screens, the game increases the elf’s size to keep his face visible.
+Look for the elf together and select him when you find him.
+Use **Hint** for a clue. Select **Show me** to mark his location.
+When you find him, he hides again after a two-second countdown. Select **End game** or press Escape to return to the room.
+Use Tab and Enter to play with a keyboard. There is no time limit or score.
+
+[Hiding places](src/hidingPlaces.ts) specify the eye positions for each level, the tilt and the clue.
+When changing the scenery or camera, check that the face is visible in all fourteen places on both levels in portrait and landscape.
+Run `node --test tests/*.test.*` with Node.js 24 to check the game and the flight timings.
