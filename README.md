@@ -97,9 +97,11 @@ Find the real elf to start the next set of five. Ending the game resets your pro
 
 On small screens, the game increases the elf’s size to keep his face visible.
 Look for the elf together and select him when you find him.
-Use **Hint** for a clue. Select **Show me** to mark his location.
+Use **Hint** for a clue. Select **Show me** to mark his location and move keyboard focus to him.
+Press Enter to confirm the find.
 When you find him, he hides again after a two-second countdown. Select **End game** or press Escape to return to the room.
-Use Tab and Enter to play with a keyboard. There is no time limit or score.
+Use Tab and Enter for the game controls. Tab skips hidden characters.
+There is no time limit or score.
 
 [Hiding places](src/hidingPlaces.ts) specify the eye positions for each level, the tilt and the clue.
 Easy and Hard each have 14 places. Extreme and Legendary share 30 places. The elf uses all 30 before he repeats one.
@@ -107,4 +109,6 @@ Easy and Hard each have 14 places. Extreme and Legendary share 30 places. The el
 Give a hiding place an `anchor` to make it follow a decoration. Keep the decoration separate from fixed meshes when calling `batch()`.
 After a scenery or camera change, check every place in portrait and landscape in both themes.
 Check that the face and bell are visible and that you can select each character separately.
+Check that Tab and Shift+Tab skip hidden figures before and after a hint.
+Repeat this check in the round after **Show me**.
 Run `node --test tests/*.test.*` with Node.js 24 to check the game, flights and decoration animations.
