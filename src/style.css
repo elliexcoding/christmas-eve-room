@@ -45,7 +45,8 @@ body::after {
   pointer-events: auto;
 }
 
-#menu-overlay :focus-visible {
+#menu-overlay :focus-visible,
+#snow-start:focus-visible span {
   outline: 3px solid #ffdf89;
   outline-offset: 4px;
   box-shadow: 0 0 0 5px #321424;
@@ -479,34 +480,52 @@ body:has(#skip-flight:not([hidden])) #menu-overlay {
   outline-offset: 4px;
 }
 
-#menu-overlay[hidden],
+#menu-overlay.snow-trip > :not(#snow-start),
+#menu-overlay.snow-trip #snow-start span,
 #elf-start[hidden] ~ #snow-start {
   display: none;
 }
 #snow-start {
-  display: grid;
-  place-content: center;
   transform: translate(-50%, -50%);
   width: max(44px, var(--size));
   height: max(44px, var(--size));
-  font: bold clamp(14px, calc(var(--size) * 0.092), 34px) Georgia, serif;
+  font: bold clamp(13px, calc(var(--size) * 0.09), 34px) Georgia, serif;
 }
-#snow-start[hidden] {
-  display: none;
+#snow-start::before,
+#snow-dialog.welcome::before {
+  content: '';
+  display: block;
+  aspect-ratio: 8 / 9;
+  background: url('./snow-globe.svg') center / contain no-repeat;
+  filter: drop-shadow(0 0.15em 0.18em #08152788);
+}
+#snow-start::before {
+  position: absolute;
+  width: max(48px, 59%);
+  bottom: 32%;
+  left: 50%;
+  translate: -50%;
+}
+#snow-start:is(:hover, :focus-visible)::before {
+  filter: brightness(1.1) drop-shadow(0 0 0.55em #acdeff);
+}
+#snow-start span {
+  position: absolute;
+  top: 68%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+#menu-overlay #snow-start:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 @media (max-width: 600px) {
-  #menu-overlay #snow-start span {
-    white-space: normal;
-    width: 7.1em;
-    font-size: 0.9em;
+  #snow-start::before {
+    bottom: 26%;
   }
-}
-@media (max-width: 355px) {
-  #menu-overlay #snow-start span {
-    width: 5.95em;
-  }
-  #snow-start span::before {
-    display: none;
+  #snow-start span {
+    top: 74%;
+    padding: 0.32em 0.55em;
   }
 }
 #snow-dialog p {
@@ -617,36 +636,43 @@ body:has(#skip-flight:not([hidden])) #menu-overlay {
 }
 #snow-dialog.welcome {
   margin: auto auto 4dvh;
-  width: min(94vw, 30em);
-  padding: 1em 1.4em 0.7em;
+  width: min(94vw, 32em);
+  max-width: 94vw;
+  padding: 0.8em 1.3em 0.6em;
   font-size: clamp(15px, 2.15vmin, 24px);
-  background: linear-gradient(#155444fa, #062c29fc);
+  background: radial-gradient(ellipse at top, #23517a, #102948 75%);
+  box-shadow: inset 0 0 0 4px #112846, inset 0 0 0 5px #dfa758, 0 1em 3em #09173488;
+}
+#snow-dialog.welcome[open] {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+}
+#snow-dialog.welcome::before {
+  width: 4.8em;
+  grid-row: 1 / 3;
 }
 #snow-dialog.welcome::backdrop {
   background: linear-gradient(transparent 45%, #08183566);
 }
 #snow-dialog.welcome #snow-title {
   color: #ffe1a0;
-  font-size: min(2em, 6.55vw);
-}
-#snow-dialog.welcome #snow-title::before,
-#snow-dialog.welcome #snow-title::after {
-  content: '✦';
-  display: inline-block;
-  margin: 0 0.5em;
-  color: #ffcc66;
-  font-size: 0.65em;
-  vertical-align: 0.15em;
-}
-#snow-dialog.welcome p {
-  margin: 0.35em 0;
+  font-size: min(2em, 6vw);
+  align-self: end;
 }
 #snow-dialog.welcome #snow-info {
+  align-self: start;
+  margin: 0.15em 0 0;
   font-weight: bold;
 }
+#snow-dialog.welcome :is(#snow-help, button) {
+  grid-column: 1 / -1;
+}
 #snow-dialog.welcome #snow-help {
-  color: #fff9e9;
-  font-size: 0.93em;
+  margin: 0.4em 0 0.2em;
+  text-wrap: balance;
+  color: #f0f9ff;
+  font-size: 0.96em;
 }
 #snow-dialog #snow-play {
   background: linear-gradient(#be223b, #89112c);
@@ -655,40 +681,80 @@ body:has(#skip-flight:not([hidden])) #menu-overlay {
 #snow-dialog.welcome #snow-back {
   margin-top: 0.2em;
 }
-@media (max-width: 460px) {
+@media (max-width: 480px) {
   #snow-dialog.welcome {
-    padding-inline: 0.6em;
+    padding-inline: 0.9em;
   }
-  #snow-dialog.welcome #snow-title::before,
-  #snow-dialog.welcome #snow-title::after {
-    display: none;
-  }
-}
-@media (max-height: 600px) {
-  #snow-dialog.welcome {
-    margin-bottom: 2dvh;
-    padding: 0.75em 1em;
-  }
-  #snow-dialog.welcome :is(#snow-play, #snow-back) {
-    display: inline-block;
-    width: 47%;
-    margin-top: 0.25em;
-    font-size: 1em;
-  }
-}
-@media (max-height: 420px) {
-  #snow-dialog.welcome {
-    font-size: 14px;
-    padding-block: 0.5em;
+  #snow-dialog.welcome::before {
+    width: 3.4em;
+    grid-row: 1;
   }
   #snow-dialog.welcome #snow-title {
-    font-size: 1.42em;
+    align-self: center;
+    font-size: 5.7vw;
+  }
+  #snow-dialog.welcome #snow-info {
+    grid-column: 1 / -1;
+    font-size: min(1em, 4vw);
+  }
+}
+@media (max-height: 659px) and (max-width: 480px) {
+  #snow-dialog.welcome {
+    font-size: 14px;
+    margin-bottom: 2dvh;
   }
   #snow-dialog.welcome p {
-    line-height: 1.25;
+    line-height: 1.3;
+  }
+}
+@media (min-height: 660px) and (max-width: 480px) {
+  #snow-dialog.welcome[open] {
+    display: block;
+  }
+  #snow-dialog.welcome::before {
+    width: clamp(3.6em, 20dvh - 78px, 6em);
+    margin: 0 auto 0.25em;
+  }
+  #snow-dialog.welcome #snow-title {
+    font-size: 7vw;
+  }
+}
+@media (max-height: 600px) and (min-width: 481px) {
+  #snow-dialog.welcome {
+    margin-bottom: 2dvh;
+    padding: 0.7em 1em;
+    font-size: clamp(14px, 4dvh, min(3vw, 16px));
+  }
+  #snow-dialog.welcome[open] {
+    grid-template-columns: auto 1fr 1fr;
+    column-gap: 0.5em;
+  }
+  #snow-dialog.welcome::before {
+    grid-row: 1 / 4;
+    width: 6em;
+  }
+  #snow-dialog.welcome :is(#snow-title, #snow-info, #snow-help) {
+    grid-column: 2 / -1;
+    margin: 0;
+    line-height: 1.22;
+  }
+  #snow-dialog.welcome #snow-title {
+    font-size: 1.55em;
+  }
+  #snow-dialog.welcome :is(#snow-play, #snow-back) {
+    grid-column: auto;
+    margin-top: 0.45em;
+    font-size: 1em;
+  }
+  #snow-dialog.welcome #snow-play {
+    grid-column: 1 / 3;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  #snow-start::before,
+  #snow-dialog.welcome::before {
+    background-image: url('./snow-globe.svg#flurry');
+  }
   #snow-dialog.welcome[open] {
     animation: show-garden-menu 320ms ease-out;
   }
