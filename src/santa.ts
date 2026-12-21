@@ -1,6 +1,7 @@
 import * as T from 'three'
-import { ball, batch, box, cylinder, group, lit, mesh, pi } from './model'
-import { santaSign } from './showdown'
+import { ball, batch, box, cylinder, group, line, lit, mesh, pi } from './model'
+import { decoyHead, ordinaryCostume } from './decoys'
+import { warningSign } from './showdown'
 
 // As with the elf, the origin is between the eyes.
 export function createSanta() {
@@ -38,13 +39,30 @@ export function createSanta() {
   }
   ball(santa, '#ff8663', 0.051, [0, -0.052, 0.077], [1.14, 0.86, 0.8])
 
-  const board = group(santa, [santaSign.x, santaSign.y, 0])
-  cylinder(board, '#834327', 0.016, 0.016, 0.28, [0, -0.133, -0.04])
-  cylinder(board, brass, santaSign.radius, santaSign.radius, 0.02, [0, 0, 0]).rotation.x = pi / 2
-  cylinder(board, lit('#d51129'), 0.095, 0.095, 0.02, [0, 0, 0.012]).rotation.x = pi / 2
-  box(board, lit('#fffbe9'), [0.138, 0.038, 0.01], [0, 0, 0.025], 0.005)
+  const board = noEntrySign(santa)
   ball(board, fur, 0.058, [-0.07, -0.24, -0.043])
   ball(board, red, 0.065, [-0.014, -0.212, 0])
   batch(santa)
   return santa
+}
+
+function noEntrySign(parent: T.Group) {
+  const board = group(parent, [warningSign.x, warningSign.y, 0])
+  cylinder(board, '#834327', 0.016, 0.016, 0.28, [0, -0.133, -0.04])
+  cylinder(board, lit('#ffd067'), warningSign.radius, warningSign.radius, 0.02, [0, 0, 0]).rotation.x = pi / 2
+  cylinder(board, lit('#d51129'), 0.095, 0.095, 0.02, [0, 0, 0.012]).rotation.x = pi / 2
+  box(board, lit('#fffbe9'), [0.138, 0.038, 0.01], [0, 0, 0.025], 0.005)
+  return board
+}
+
+export function createReindeer() {
+  const reindeer = new T.Group()
+  const figure = group(reindeer, [0, 0, -0.164])
+  decoyHead(figure, 'reindeer')
+  ordinaryCostume(figure, 'reindeer')
+  line(reindeer, '#99512d', 0.05, [[0.17, -0.24, -0.16], [0.235, -0.225, -0.09], [0.3, -0.17, -0.02]])
+  const board = noEntrySign(reindeer)
+  ball(board, '#582e1e', 0.053, [-0.025, -0.215, 0])
+  batch(reindeer)
+  return reindeer
 }

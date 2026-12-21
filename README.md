@@ -72,11 +72,12 @@ Choose a level. The 60-second clock starts when the characters are in position.
 - **Easy** has one elf who throws after four seconds.
 - **Intermediate** has two elves who throw after 2.5 seconds. Hit both in either order to stop the attack.
   The first hit leaves the other elf active. The deadline stays the same.
-  Intermediate has seven snowbanks. They form three rows on narrow screens and two rows on wider screens.
+  A red-nosed reindeer joins Santa. Intermediate has seven snowbanks. They form three rows on narrow screens and two rows on wider screens.
 
 Click or tap an elf to throw a snowball. You can also select a snowbank with the arrow keys and press Enter.
 Each hit on an elf scores 10 points. Your snowball must arrive before the elves throw.
-Avoid Santa with the red no-entry sign. Hitting Santa or his sign costs one heart and ends that exchange.
+Avoid Santa and the reindeer. Each holds a red no-entry sign.
+Hitting either character or their sign costs one heart and ends that exchange.
 You keep any points you have scored.
 
 When an elf raises a snowball, prepare to duck. Keep **Hold to duck** or the space bar pressed until the snowballs hit the fort.

@@ -4,7 +4,7 @@ const easyBanks = [
   [0.32, 0.64, 1], [0.68, 0.64, 1],
 ]
 const wideBanks = [
-  [0.14, 0.39, 0.86], [0.38, 0.39, 0.86], [0.62, 0.39, 0.86], [0.86, 0.39, 0.86],
+  [0.14, 0.36, 0.86], [0.38, 0.36, 0.86], [0.62, 0.36, 0.86], [0.86, 0.36, 0.86],
   [0.255, 0.63, 1], [0.5, 0.63, 1], [0.745, 0.63, 1],
 ]
 const narrowBanks = [
@@ -47,24 +47,49 @@ export function onTarget(index: number, x: number, y: number, width: number, hei
 }
 
 export const santaHit = 'You hit Santa! −1 heart'
-export const santaSign = { x: 0.332, y: 0.047, radius: 0.106 }
+export const reindeerHit = 'You hit the reindeer! −1 heart'
+export const warningSign = { x: 0.332, y: 0.047, radius: 0.106 }
 
-// Only penalise a direct hit. Leave the space around the hat and sign safe.
-function hitsSanta(santa: ReturnType<typeof target>, x: number, y: number) {
-  const dx = (x - santa.x) / santa.size
-  const dy = (santa.y - y) / santa.size
+// Follow the narrow branches instead of penalising shots through the gaps.
+function hitsAntler(x: number, y: number) {
+  function branch(ax: number, ay: number, bx: number, by: number, radius: number) {
+    const dx = bx - ax
+    const dy = by - ay
+    const along = ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)
+    const t = Math.max(0, Math.min(1, along))
+    return Math.hypot(x - ax - t * dx, y - ay - t * dy) <= radius
+  }
+  return branch(0.13, 0.08, 0.28, 0.23, 0.022) ||
+    branch(0.28, 0.23, 0.32, 0.36, 0.022) ||
+    branch(0.28, 0.23, 0.38, 0.29, 0.018)
+}
+
+type Friend = 'santa' | 'reindeer'
+
+function hitsFriend(at: ReturnType<typeof target>, x: number, y: number, friend: Friend) {
+  const dx = (x - at.x) / at.size
+  const dy = (at.y - y) / at.size
+  if (Math.hypot(dx - warningSign.x, dy - warningSign.y) <= warningSign.radius) return true
+  if (friend === 'reindeer') {
+    const side = Math.abs(dx)
+    const head = Math.hypot(dx, dy) <= 0.195
+    const ear = ((side - 0.21) / 0.085) ** 2 + ((dy - 0.035) / 0.05) ** 2 <= 1
+    const chest = dy < -0.13 && dy > -0.3 && side < 0.165
+    const hoof = Math.hypot(dx - 0.307, dy + 0.168) < 0.053
+    const arm = dy < -0.158 && dy > -0.285 && dx > -0.235 && dx < 0.28
+    return head || ear || chest || arm || hoof || hitsAntler(side, dy)
+  }
   const head = (dx / 0.244) ** 2 + (dy / 0.3) ** 2 <= 1
   const hat = (dx / 0.22) ** 2 + ((dy - 0.18) / 0.166) ** 2 <= 1
   const pompom = Math.hypot(dx + 0.21, dy - 0.205) <= 0.073
   const coat = dy < -0.13 && dy > -0.3 && Math.abs(dx) < 0.293
   const mitten = Math.hypot(dx - 0.318, dy + 0.165) <= 0.065
-  const board = Math.hypot(dx - santaSign.x, dy - santaSign.y) <= santaSign.radius
-  return head || hat || pompom || coat || mitten || board
+  return head || hat || pompom || coat || mitten
 }
 
-type Result = 'Hit! +10' | 'You ducked!' | 'You lost a heart!' | typeof santaHit
+type Result = 'Hit! +10' | 'You ducked!' | 'You lost a heart!' | typeof santaHit | typeof reindeerHit
 type Elf = { spot: number, hitAt?: number }
-type Shot = { x: number, y: number, start: number, hit?: Elf | 'santa' }
+type Shot = { x: number, y: number, start: number, hit?: Elf | Friend }
 
 export class Showdown {
   time = 0
@@ -72,6 +97,7 @@ export class Showdown {
   lives = 5
   readonly elves: Elf[]
   santaSpot = 3
+  reindeerSpot?: number
   ducking = false
   duckDepth = 0
   private duckVelocity = 0
@@ -88,6 +114,7 @@ export class Showdown {
 
   constructor(entrance: 'welcome' | 'replay' | 'none' = 'none', difficulty: Difficulty = 'easy') {
     this.difficulty = difficulty
+    if (difficulty === 'intermediate') this.reindeerSpot = 5
     const level = levels[difficulty]
     this.elves = level.startingSpots.map(spot => ({ spot }))
     this.bankCount = level.spots.length
@@ -110,6 +137,10 @@ export class Showdown {
     return this.time >= roundTime || this.lives === 0
   }
 
+  get friendHit() {
+    return this.result === santaHit || this.result === reindeerHit
+  }
+
   get incoming() {
     return !this.result && this.age >= this.releaseAt
   }
@@ -120,7 +151,11 @@ export class Showdown {
     shot.hit = this.elves.find(elf =>
       elf.hitAt === undefined && onTarget(elf.spot, x, y, width, height, this.difficulty))
     const santa = target(this.santaSpot, width, height, this.difficulty)
-    if (!shot.hit && hitsSanta(santa, x, y)) shot.hit = 'santa'
+    if (!shot.hit && hitsFriend(santa, x, y, 'santa')) shot.hit = 'santa'
+    if (!shot.hit && this.reindeerSpot !== undefined) {
+      const reindeer = target(this.reindeerSpot, width, height, this.difficulty)
+      if (hitsFriend(reindeer, x, y, 'reindeer')) shot.hit = 'reindeer'
+    }
     this.shot = shot
     this.ready = this.time + 550
   }
@@ -150,13 +185,17 @@ export class Showdown {
     const previousAge = this.age
     this.time = Math.min(roundTime, this.time + (ms - leadIn))
     if (this.result) {
-      // Reserve a safe bank for Santa before placing the second elf.
+      // Keep both friends away from the banks the player was just aiming at.
       if (previousAge < hideTime && this.age >= hideTime) {
         const previous = this.elves.map(elf => elf.spot)
         const [first, second] = this.elves
         first.spot = this.pickBank(previous)
         this.santaSpot = this.pickBank([...previous, first.spot, this.santaSpot])
         if (second) second.spot = this.pickBank([first.spot, this.santaSpot, second.spot])
+        if (this.reindeerSpot !== undefined) {
+          const occupied = this.elves.map(elf => elf.spot)
+          this.reindeerSpot = this.pickBank([...previous, ...occupied, this.santaSpot, this.reindeerSpot])
+        }
         for (const elf of this.elves) elf.hitAt = undefined
       }
       if (this.readyIn <= 0) {
@@ -170,13 +209,13 @@ export class Showdown {
       const hit = this.shot.hit
       this.shot = undefined
       if (hit && impact < this.appeared + this.releaseAt) {
-        if (hit !== 'santa') {
+        if (typeof hit !== 'string') {
           hit.hitAt = this.time
           this.score += 10
           if (this.elves.every(elf => elf.hitAt !== undefined)) this.result = 'Hit! +10'
         } else {
           this.lives--
-          this.result = santaHit
+          this.result = hit === 'santa' ? santaHit : reindeerHit
         }
       }
     }

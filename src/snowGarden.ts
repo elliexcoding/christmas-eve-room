@@ -1,13 +1,13 @@
 import * as T from 'three'
 import { createElf } from './elf'
-import { createSanta } from './santa'
+import { createReindeer, createSanta } from './santa'
 import { bow, light } from './festive'
 import {
   ball, batch, box, cylinder, glow, gold, group, line, lit, pi, place, randomSource, ruby, shadow, texture,
   type Point,
 } from './model'
 import {
-  flightTime, hideTime, incomingTime, levels, riseTime, santaHit, target, wideGarden,
+  flightTime, hideTime, incomingTime, levels, reindeerHit, riseTime, santaHit, target, wideGarden,
   welcomeDip, type Difficulty, type Showdown,
 } from './showdown'
 import { gift, paperRibbon } from './tree'
@@ -47,25 +47,25 @@ function rise(elapsed: number, duration: number) {
 }
 
 function characterDepths(game: Showdown | undefined, animate: boolean) {
-  if (!game) return { elf: 0, santa: 1 }
+  if (!game) return { elf: 0, friend: 1 }
   if (!animate) {
     const depth = Number(!!game.result || game.incoming)
-    return { elf: depth, santa: depth }
+    return { elf: depth, friend: depth }
   }
   if (game.incoming) {
     const elapsed = game.age - game.releaseAt
-    return { elf: smoothstep(elapsed, 115, 360), santa: smoothstep(elapsed, 0, 280) }
+    return { elf: smoothstep(elapsed, 115, 360), friend: smoothstep(elapsed, 0, 280) }
   }
-  if (!game.readyIn) return { elf: 0, santa: 0 }
+  if (!game.readyIn) return { elf: 0, friend: 0 }
   const elapsed = riseTime - game.readyIn
   if (elapsed >= 0) {
     const delay = 75
-    return { elf: rise(elapsed, riseTime - delay), santa: rise(elapsed - delay, riseTime - delay) }
+    return { elf: rise(elapsed, riseTime - delay), friend: rise(elapsed - delay, riseTime - delay) }
   }
-  if (!game.result) return { elf: smoothstep(elapsed, -welcomeDip, 0), santa: 1 }
-  if (game.result === santaHit) return { elf: smoothstep(game.age, 0, 270), santa: smoothstep(game.age, 140, hideTime) }
-  if (game.result === 'Hit! +10') return { elf: smoothstep(game.age, 0, 340), santa: smoothstep(game.age, 40, 335) }
-  return { elf: 1, santa: 1 }
+  if (!game.result) return { elf: smoothstep(elapsed, -welcomeDip, 0), friend: 1 }
+  if (game.friendHit) return { elf: smoothstep(game.age, 0, 270), friend: smoothstep(game.age, 140, hideTime) }
+  if (game.result === 'Hit! +10') return { elf: smoothstep(game.age, 0, 340), friend: smoothstep(game.age, 40, 335) }
+  return { elf: 1, friend: 1 }
 }
 
 function snowbank(scene: T.Scene, index: number) {
@@ -212,7 +212,9 @@ export function snowGarden() {
     return { elf, held, incoming, position: behindBank(elf.root) }
   })
   const santa = createSanta()
-  scene.add(santa)
+  const reindeer = createReindeer()
+  scene.add(santa, reindeer)
+  const positionReindeer = behindBank(reindeer)
   const positionSanta = behindBank(santa)
   const outgoing = ball(scene, '#ffffff', 1, [0, 0, 800])
   const burst = group(scene)
@@ -262,19 +264,27 @@ export function snowGarden() {
     camera.position.y = 100 * (1 - settle)
     camera.updateProjectionMatrix()
     const age = game?.age ?? 0
-    const friend = target(game?.santaSpot ?? 3, width, height, difficulty)
-    const hitSanta = game?.result === santaHit
+    const santaAt = target(game?.santaSpot ?? 3, width, height, difficulty)
+    const reindeerAt = game?.reindeerSpot === undefined || waving
+      ? undefined : target(game.reindeerSpot, width, height, difficulty)
     const hiding = characterDepths(game, !!seconds)
     const reacting = game?.result && game.readyIn > riseTime && seconds
-    const shake = reacting && hitSanta ? 0.13 * Math.sin(age / 50) * Math.exp(-age / 300) : 0
-    positionSanta(friend.x, height - friend.y, friend.size, hiding.santa, shake + 0.1 * hiding.santa)
+    const shake = reacting && game.friendHit ? 0.13 * Math.sin(age / 50) * Math.exp(-age / 300) : 0
+    const tilt = 0.1 * hiding.friend
+    const santaTilt = tilt + (game?.result === santaHit ? shake : 0)
+    positionSanta(santaAt.x, height - santaAt.y, santaAt.size, hiding.friend, santaTilt)
+    if (reindeerAt) {
+      const { x, y, size } = reindeerAt
+      positionReindeer(x, height - y, size, hiding.friend, -tilt + (game?.result === reindeerHit ? shake : 0))
+    } else reindeer.visible = false
     const depth = seconds ? game?.duckDepth ?? 0 : Number(!!game?.ducking)
     fort.position.y = T.MathUtils.lerp(-8, 320, depth)
     flakes(width, renderer.domElement.height, seconds)
 
     burst.visible = false
     if (game?.result && game.result !== 'Hit! +10' && seconds && age < 360) {
-      splash(hitSanta ? friend : { x: width / 2, y: 580, size: 290 }, age)
+      const friend = game.result === reindeerHit ? reindeerAt : game.result === santaHit ? santaAt : undefined
+      splash(friend ?? { x: width / 2, y: 580, size: 290 }, age)
     }
     elves.forEach(({ elf, held, incoming, position }, i) => {
       const player = game?.elves[i]

@@ -223,7 +223,9 @@ export function snowballGame(
       last = ms
       if (game.over) {
         const heading = game.lives ? 'Time’s up!' : 'Out of hearts!'
-        const reason = !game.lives && game.result === santaHit ? 'You hit Santa! ' : ''
+        const reason = !game.lives && game.friendHit
+          ? game.result === santaHit ? 'You hit Santa! ' : 'You hit the reindeer! '
+          : ''
         show(heading, reason + 'You scored ' + game.score + ' points.', 'Play again')
       }
     }
@@ -234,7 +236,7 @@ export function snowballGame(
 
   function updatePanel(game: Showdown) {
     label(message, cue(game))
-    const danger = game.result === santaHit || (game.incoming && !game.ducking)
+    const danger = game.friendHit || (game.incoming && !game.ducking)
     message.classList.toggle('danger', danger)
     label(score, 'Score ' + game.score)
     label(lives, '♥'.repeat(game.lives) + '♡'.repeat(5 - game.lives))

@@ -312,11 +312,12 @@ test('Intermediate awards ten points per elf in either order and ignores repeat 
   }
 })
 
-test('Intermediate moves all three characters under cover and keeps Santa off both previous targets', () => {
+test('Intermediate moves all four characters under cover and keeps both friends off previous elf banks', () => {
   const game = new Showdown('none', 'intermediate')
   for (let turn = 0; turn < 20; turn++) {
     const before = game.elves.map(elf => elf.spot)
     const santa = game.santaSpot
+    const reindeer = game.reindeerSpot
     aimAt(game, before[0])
     game.advance(300)
     aimAt(game, before[1])
@@ -325,7 +326,9 @@ test('Intermediate moves all three characters under cover and keeps Santa off bo
     assert.deepEqual(game.elves.map(elf => elf.spot), before)
     game.advance(1)
     const after = game.elves.map(elf => elf.spot)
-    assert.equal(new Set([...after, game.santaSpot]).size, 3)
+    assert.equal(new Set([...after, game.santaSpot, game.reindeerSpot]).size, 4)
+    assert.ok(game.reindeerSpot >= 0 && game.reindeerSpot < 7)
+    assert.ok(![...before, reindeer].includes(game.reindeerSpot))
     assert.ok(![...before, santa].includes(game.santaSpot))
     assert.ok(after.every((spot, i) => spot !== before[i]))
     game.advance(riseTime)
@@ -367,4 +370,40 @@ test('hitting Santa after one elf keeps the points and cancels the remaining att
   assert.equal(game.incoming, false)
   assert.equal(game.lives, 4)
   assert.equal(game.score, 10)
+})
+
+test('only Intermediate has a reindeer and a direct hit costs one heart on arrival', () => {
+  assert.equal(new Showdown().reindeerSpot, undefined)
+  const game = new Showdown('none', 'intermediate')
+  assert.ok(Number.isInteger(game.reindeerSpot))
+  aimAt(game, 1)
+  game.advance(300)
+  const { x, y } = target(game.reindeerSpot, 375, 812, game.difficulty)
+  game.throwAt(x, y, 375, 812)
+  game.advance(flightTime - 1)
+  assert.equal(game.lives, 5)
+  game.advance(1)
+  assert.equal(game.lives, 4)
+  assert.equal(game.score, 10)
+  assert.equal(game.result, 'You hit the reindeer! −1 heart')
+  game.advance(hideTime + riseTime)
+  assert.equal(game.lives, 4)
+  assert.equal(game.age, 0)
+})
+
+test('the reindeer sign counts but gaps around the antlers and late hits are safe', () => {
+  for (const [width, height] of [[320, 568], [1280, 720]]) {
+    for (const [dx, dy, late, lives] of [
+      [0.332, -0.047, false, 4], [0.31, 0.17, false, 4], [-0.28, -0.23, false, 4],
+      [0.05, -0.31, false, 5], [0.22, -0.32, false, 5], [0, 0, true, 5],
+    ]) {
+      const game = new Showdown('none', 'intermediate')
+      const { x, y, size } = target(game.reindeerSpot, width, height, game.difficulty)
+      if (late) game.advance(intermediateReleaseAt - flightTime)
+      game.throwAt(x + dx * size, y + dy * size, width, height)
+      game.advance(flightTime)
+      assert.equal(game.lives, lives)
+      assert.equal(game.incoming, late)
+    }
+  }
 })
