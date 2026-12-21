@@ -1,3 +1,4 @@
+import type { Piece } from './shuffle'
 import type { Point } from './model'
 
 export const hintDelaySeconds = { easy: 0, hard: 15, extreme: 30, legendary: 30 }
@@ -41,6 +42,7 @@ export const places: readonly Spot[] = [
 export type Disguise = 'pine' | 'velvet' | 'biscuit' | 'midnight' | 'honey' | 'silver'
 
 interface ExtremeSpot {
+  anchor?: Piece
   eyes: Point
   tilt: number
   disguise: Disguise
@@ -49,9 +51,9 @@ interface ExtremeSpot {
 }
 
 export const extremeSpots: readonly ExtremeSpot[] = [
-  { eyes: [1.79, 0.99, 3], tilt: -0.23, disguise: 'honey', hint: 'I’ve saddled up for a ride.' },
-  { eyes: [-1.65, 0.36, 3.32], tilt: 0.24, disguise: 'biscuit', hint: 'I’m between the pages of a story.' },
-  { eyes: [-1.54, 0.74, 1.72], tilt: 0.22, disguise: 'velvet', hint: 'I’m driving the train.' },
+  { anchor: 'horse', eyes: [1.79, 0.99, 3], tilt: -0.23, disguise: 'honey', hint: 'I’ve saddled up for a ride.' },
+  { anchor: 'book', eyes: [-1.65, 0.36, 3.32], tilt: 0.24, disguise: 'biscuit', hint: 'I’m between the pages of a story.' },
+  { anchor: 'train', eyes: [-1.54, 0.74, 1.72], tilt: 0.22, disguise: 'velvet', hint: 'I’m driving the train.' },
   { eyes: [3.12, 1.54, 1.51], tilt: 0.32, disguise: 'pine', hint: 'Save me a marshmallow!' },
   { eyes: [-2.39, 1.23, 0.75], tilt: -0.38, disguise: 'honey', hint: 'Look for the tall cream present.' },
   { eyes: [1.13, 3.38, 0.51], tilt: 0.34, disguise: 'honey', hint: 'The candles on the right keep me warm.' },
@@ -59,7 +61,7 @@ export const extremeSpots: readonly ExtremeSpot[] = [
   { eyes: [-3.04, 2.61, 1.17], tilt: -0.48, disguise: 'pine', hint: 'I’m among the baubles on the right.', lunar: true },
   { eyes: [3.87, 2.11, -0.93], tilt: -0.36, disguise: 'biscuit', hint: 'I can smell a gingerbread chimney.' },
   { eyes: [-0.12, 3.96, -0.23], tilt: -0.3, disguise: 'velvet', hint: 'I’m near the bow on the wreath.' },
-  { eyes: [1.42, 1.25, 0.82], tilt: 0.43, disguise: 'midnight', hint: 'I’m on guard with a soldier.' },
+  { anchor: 'guard', eyes: [1.42, 1.25, 1.17], tilt: 0.43, disguise: 'midnight', hint: 'I’m on guard with a soldier.' },
   { eyes: [-3.81, 1.23, 1.92], tilt: 0.28, disguise: 'honey', hint: 'Look for a golden ribbon under the tree.' },
   { eyes: [3.86, 2.99, -1.63], tilt: 2.96, disguise: 'midnight', hint: 'Can you see me through the glass?', lunar: true },
   { eyes: [-1.67, 2.42, 1.19], tilt: 0.46, disguise: 'velvet', hint: 'Check the left stocking.' },
@@ -67,16 +69,16 @@ export const extremeSpots: readonly ExtremeSpot[] = [
   { eyes: [-5.4, 3.17, -0.13], tilt: 0.64, disguise: 'biscuit', hint: 'I climbed on top of the bookcase.' },
   { eyes: [2.52, 3.61, -0.26], tilt: -0.44, disguise: 'velvet', hint: 'Check the folds of the red curtain.' },
   { eyes: [2.39, 2.26, 0.32], tilt: 0.29, disguise: 'honey', hint: 'Who tied back the curtain?' },
-  { eyes: [-0.69, 0.51, 2.28], tilt: -0.29, disguise: 'pine', hint: 'I’m just ahead of the engine.' },
+  { anchor: 'train', eyes: [-0.69, 0.51, 2.28], tilt: -0.29, disguise: 'pine', hint: 'I’m just ahead of the engine.' },
   { eyes: [-2.61, 3.28, -0.38], tilt: -0.38, disguise: 'midnight', hint: 'Look for mountains on the snowboard.' },
-  { eyes: [4.56, 1.46, 1.36], tilt: -0.22, disguise: 'biscuit', hint: 'Teddy and I are sharing a seat.' },
+  { anchor: 'teddy', eyes: [4.56, 1.46, 1.17], tilt: -0.22, disguise: 'biscuit', hint: 'I’m next to Teddy.' },
   { eyes: [-4.08, 3.87, 1.33], tilt: 0.32, disguise: 'pine', hint: 'I’m high up below the tree star.', lunar: true },
   { eyes: [-4.19, 2.04, 1.91], tilt: -0.33, disguise: 'pine', hint: 'I’m lighting up the left branches.', lunar: true },
-  { eyes: [-2.67, 0.89, 2.04], tilt: 0.18, disguise: 'velvet', hint: 'I picked the red present nearest the train.' },
+  { anchor: 'redGift', eyes: [-2.67, 0.89, 2.33], tilt: 0.18, disguise: 'velvet', hint: 'I picked the little red present with a gold bow.' },
   { eyes: [-1.95, 3.39, 0.62], tilt: 0.28, disguise: 'honey', hint: 'Look beside the left candles.' },
-  { eyes: [0.45, 2.45, 1.14], tilt: -0.44, disguise: 'pine', hint: 'I peeked inside the green stocking.' },
+  { anchor: 'greenSock', eyes: [0.45, 2.45, 1.14], tilt: -0.44, disguise: 'pine', hint: 'I peeked inside the green stocking.' },
   { eyes: [0.12, 3.37, 0.46], tilt: 0.19, disguise: 'pine', hint: 'Follow the garland to its middle.' },
-  { eyes: [3.77, 0.81, 2.27], tilt: 0.25, disguise: 'velvet', hint: 'Time to put my feet up on the stool.' },
+  { eyes: [3.52, 0.84, 2.96], tilt: 0.25, disguise: 'velvet', hint: 'Time to put my feet up on the stool.' },
   { eyes: [4.96, 2.57, 0.17], tilt: 2.84, disguise: 'honey', hint: 'I’m hanging from the lampshade.' },
   { eyes: [2.63, 1.22, 1.89], tilt: 0.24, disguise: 'biscuit', hint: 'I’m by the little candle on the table.' },
 ]
@@ -129,13 +131,22 @@ function separated(a: Point, b: Point) {
   return Math.hypot(a[0] * sa - b[0] * sb, (a[1] - 3.6) * sa - (b[1] - 3.6) * sb) > 2.1
 }
 
-export function availableDecoySpots(occupied: readonly Point[]) {
-  return extremeSpots.filter(spot => occupied.every(eyes => separated(spot.eyes, eyes)))
+export function availableDecoySpots(occupied: readonly Point[], spots = extremeSpots) {
+  return spots.filter(spot => occupied.every(eyes => separated(spot.eyes, eyes)))
 }
 
 export function extremeRounds(random = Math.random) {
-  const draw = drawFrom(extremeSpots, random)
-  return (finds: number, space: boolean, mode: 'extreme' | 'legendary' = 'extreme') => {
+  // Draw by identity so a moved hiding place still counts towards the same cycle.
+  const draw = drawFrom(extremeSpots.map((_, index) => index), random)
+  return (
+    finds: number,
+    space: boolean,
+    mode: 'extreme' | 'legendary' = 'extreme',
+    locate?: (anchor: Piece, eyes: Point) => Point,
+  ) => {
+    const spots = extremeSpots.map(spot =>
+      locate && spot.anchor ? { ...spot, eyes: locate(spot.anchor, spot.eyes) } : spot,
+    )
     const kinds = Object.keys(decoyReplies) as Decoy[]
     const occupied: Point[] = []
     function position(spot: ExtremeSpot): HidingPlace {
@@ -147,11 +158,11 @@ export function extremeRounds(random = Math.random) {
         greenHat: false,
       }
     }
-    const elf = position(draw())
+    const elf = position(spots[draw()])
     elf.facePaint = mode === 'legendary'
     const decoys = Array.from({ length: 3 }, () => {
       const [kind] = kinds.splice(Math.floor(random() * kinds.length), 1)
-      const free = availableDecoySpots(occupied)
+      const free = availableDecoySpots(occupied, spots)
       return { kind, place: position(free[Math.floor(random() * free.length)]) }
     })
     return { elf, decoys, golden: finds % 6 === 5 }

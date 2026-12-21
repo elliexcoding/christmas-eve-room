@@ -8,6 +8,7 @@ import { hearth } from './hearth'
 import { tree } from './tree'
 import { decorations } from './decorations'
 import { toyButtons, type Toy } from './toys'
+import { roomShuffle } from './shuffle'
 import { elfGame } from './elfGame'
 
 const canvas = document.querySelector<HTMLCanvasElement>('#scene')!
@@ -51,12 +52,13 @@ function redrawShadows() {
 }
 const theme = christmasTheme(scene, canvas, windowLight, motion, redrawShadows)
 const toys: Toy[] = []
+const shuffle = roomShuffle(redrawShadows)
 const builders: Record<string, (root: T.Group) => Update | void> = {
   room: (root) => room(root, theme.wall),
-  hearth,
-  tree: (root) => tree(root, theme.space, toys),
+  hearth: (root) => hearth(root, shuffle),
+  tree: (root) => tree(root, theme.space, toys, shuffle),
   furniture: (root) => furniture(root, toys),
-  decorations: (root) => decorations(root, toys),
+  decorations: (root) => decorations(root, toys, shuffle),
 }
 for (const [name, build] of Object.entries(builders)) {
   const root = group(scene)
@@ -119,6 +121,6 @@ window.addEventListener('resize', () => {
 })
 document.addEventListener('visibilitychange', scheduleFrame)
 motion.addEventListener('change', scheduleFrame)
-const updateElf = elfGame(scene, scheduleFrame, theme.space)
+const updateElf = elfGame(scene, scheduleFrame, theme.space, shuffle)
 resize()
 scheduleFrame()

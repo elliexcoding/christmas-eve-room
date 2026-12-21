@@ -17,6 +17,7 @@ import {
   texture,
   type Point,
 } from './model'
+import type { RoomShuffle } from './shuffle'
 import { candlelight, candles, greenery, stockings, wreath } from './festive'
 
 function masonry(root: T.Group) {
@@ -194,11 +195,13 @@ function fire(root: T.Group) {
     halo.material.opacity = 0.45 + flicker * 0.27
   }
 }
-export function hearth(root: T.Group) {
+export function hearth(root: T.Group, shuffle: RoomShuffle) {
   const fixed = group(root)
   masonry(fixed)
   logs(fixed)
-  stockings(fixed)
+  const socks = stockings(root)
+  for (const sock of socks) batch(sock)
+  shuffle.swap('greenSock', socks[1], 'redSock', socks[2])
   wreath(fixed)
   greenery(
     fixed,

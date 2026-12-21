@@ -127,7 +127,7 @@ function popUp(book: T.Group) {
   }
 }
 
-export function storybook(root: T.Group): Toy {
+export function storybook(root: T.Group): Toy & { cover: T.Group } {
   const book = group(root, [-1.65, 0.025, 3.65])
   book.rotation.y = -0.24
   shadow(book, [0, 0.001, 0], 2.63, 1.84)
@@ -152,6 +152,7 @@ export function storybook(root: T.Group): Toy {
   box(book, '#097355', [0.084, 0.014, 0.27], [0, 0.138, 0.58]).rotation.x = 0.32
   batch(book)
   return {
+    cover: book,
     base: group(book, [0, -0.21, 0.08]),
     label: 'Open the pop-up storybook',
     width: 1.94, height: 0.7, duration: 3.6,

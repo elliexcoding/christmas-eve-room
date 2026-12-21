@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { ball, batch, box, cylinder, glow, gold, group, line, lit, pi, relief, ruby, shadow } from './model'
 import { star } from './festive'
+import type { RoomShuffle } from './shuffle'
 import type { Toy } from './toys'
 import { rockingHorse } from './rockingHorse'
 import { storybook } from './storybook'
@@ -214,8 +215,18 @@ function train(root: T.Group): Toy {
   }
 }
 
-export function decorations(root: T.Group, toys: Toy[]) {
+export function decorations(root: T.Group, toys: Toy[], shuffle: RoomShuffle) {
   snowboard(root)
   batch(root)
-  toys.push(storybook(root), train(root), rockingHorse(root), nutcracker(root), gingerbread(root), teddy(root))
+  const book = storybook(root)
+  const engine = train(root)
+  const horse = rockingHorse(root)
+  const soldier = nutcracker(root)
+  const bear = teddy(root)
+  toys.push(book, engine, horse, soldier, gingerbread(root), bear)
+  shuffle.add('book', book.cover, [3.05, 0, 0], 0.48)
+  shuffle.add('horse', horse.base, [-2.76, 0, 0])
+  shuffle.add('train', engine.base, [1.95, 0, 0])
+  shuffle.add('guard', soldier.base, [-3.24, 0, 0])
+  shuffle.add('teddy', bear.base, [-0.2, -0.26, 1.38])
 }
