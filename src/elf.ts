@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { decoyHead, ordinaryCostume } from './decoys'
+import type { Decoy, HidingPlace } from './hidingPlaces'
 import { ball, batch, box, cylinder, gold, group, line, lit, mesh, relief } from './model'
 
 const red = new T.MeshStandardMaterial({ color: '#e81633', emissive: '#670319' })
@@ -7,6 +9,19 @@ const skin = new T.MeshStandardMaterial({ color: '#ffbf85', emissive: '#a25832' 
 const cream = new T.MeshStandardMaterial({ color: '#fff6d8', emissive: '#8d7855' })
 const hair = '#7b2d15'
 const ink = '#321324'
+
+const fabrics = {
+  pine: new T.MeshStandardMaterial({ color: '#10573d', emissive: '#07291b' }),
+  velvet: new T.MeshStandardMaterial({ color: '#8f142c', emissive: '#420b1a' }),
+  biscuit: new T.MeshStandardMaterial({ color: '#ac582b', emissive: '#4b2512' }),
+  midnight: new T.MeshStandardMaterial({ color: '#173755', emissive: '#0d2134' }),
+  honey: new T.MeshStandardMaterial({ color: '#db9136', emissive: '#68360c' }),
+  silver: new T.MeshStandardMaterial({
+    color: '#daeaff', emissive: '#677f99', metalness: 0.48, roughness: 0.25,
+  }),
+}
+const goldBell = new T.MeshStandardMaterial({ color: '#ffbc00', emissive: '#ffad00', metalness: 0.5 })
+const silverBell = new T.MeshStandardMaterial({ color: '#c6eeff', emissive: '#89cfff', metalness: 0.5 })
 
 function cap(parent: T.Group, clothColour: T.MeshStandardMaterial) {
   // Each ring follows the bend of the hat, from its fur trim to the bell.
@@ -32,23 +47,33 @@ function cap(parent: T.Group, clothColour: T.MeshStandardMaterial) {
   cloth.computeVertexNormals()
   mesh(parent, cloth, clothColour, [0, 0, 0])
   ball(parent, cream, 0.221, [0, 0.128, 0], [1, 0.235, 1])
-  ball(parent, gold, 0.046, [0.261, 0.201, 0])
-  cylinder(parent, gold, 0.047, 0.047, 0.011, [0.261, 0.198, 0])
-  ball(parent, lit('#fff5ae'), 0.01, [0.247, 0.218, 0.04])
 }
 
-function face(parent: T.Group, clothColour: T.MeshStandardMaterial) {
+function hatBell(parent: T.Group, material: T.Material) {
+  const bell = group(parent, [0.261, 0.201, 0])
+  ball(bell, material, 0.046, [0, 0, 0])
+  cylinder(bell, material, 0.047, 0.047, 0.011, [0, -0.003, 0])
+  ball(bell, lit('#fff5ae'), 0.01, [-0.014, 0.017, 0.04])
+  return bell
+}
+
+function face(parent: T.Group, roundEars: boolean) {
   ball(parent, hair, 0.2, [0, 0.026, -0.025], [1, 0.96, 0.93])
   ball(parent, skin, 0.195, [0, 0.012, 0], [1, 0.9, 0.91])
   for (const side of [-1, 1]) {
-    const ear = new T.Shape()
-    ear.moveTo(side * 0.17, -0.048)
-    ear.quadraticCurveTo(side * 0.256, -0.057, side * 0.282, 0.063)
-    ear.quadraticCurveTo(side * 0.206, 0.029, side * 0.17, 0.038)
-    ear.closePath()
-    relief(parent, skin, ear, 0.03, [0, 0, 0], 0.007)
-    ball(parent, '#ec7f59', 0.033, [side * 0.224, 0, 0.037], [1, 0.45, 0.22]).rotation.z =
-      side * 0.69
+    if (roundEars) {
+      ball(parent, skin, 0.062, [side * 0.208, 0, 0.012])
+      ball(parent, '#ec7f59', 0.032, [side * 0.216, 0, 0.065], [1, 1, 0.38])
+    } else {
+      const ear = new T.Shape()
+      ear.moveTo(side * 0.17, -0.048)
+      ear.quadraticCurveTo(side * 0.256, -0.057, side * 0.282, 0.063)
+      ear.quadraticCurveTo(side * 0.206, 0.029, side * 0.17, 0.038)
+      ear.closePath()
+      relief(parent, skin, ear, 0.03, [0, 0, 0], 0.007)
+      ball(parent, '#ec7f59', 0.033, [side * 0.224, 0, 0.037], [1, 0.45, 0.22]).rotation.z =
+        side * 0.69
+    }
     ball(parent, hair, 0.038, [side * 0.171, 0.064, 0.06], [0.9, 1.63, 1.2])
     ball(parent, lit('#ff786a'), 0.038, [side * 0.12, -0.039, 0.13], [1, 0.59, 0.25])
       .rotation.y = side * 0.67
@@ -62,62 +87,84 @@ function face(parent: T.Group, clothColour: T.MeshStandardMaterial) {
     [0.028, -0.07, 0.156],
     [0.057, -0.045, 0.16],
   ])
-  cap(parent, clothColour)
 }
 
-function outfit(parent: T.Group) {
-  cylinder(parent, green, 0.091, 0.139, 0.224, [0, -0.278, 0])
+function outfit(parent: T.Group, coat: T.Material, accents: T.Material, trim: T.Material) {
+  cylinder(parent, coat, 0.091, 0.139, 0.224, [0, -0.278, 0])
   cylinder(parent, cream, 0.139, 0.144, 0.028, [0, -0.393, 0])
   cylinder(parent, ink, 0.123, 0.133, 0.05, [0, -0.326, 0])
-  box(parent, gold, [0.069, 0.058, 0.017], [0, -0.326, 0.13], 0.005)
+  box(parent, trim, [0.069, 0.058, 0.017], [0, -0.326, 0.13], 0.005)
   box(parent, ink, [0.04, 0.031, 0.01], [0, -0.326, 0.14])
-  ball(parent, gold, 0.015, [0, -0.249, 0.113])
+  ball(parent, trim, 0.015, [0, -0.249, 0.113])
   for (const side of [-1, 1]) {
     ball(parent, cream, 0.076, [side * 0.054, -0.174, 0.06], [1, 0.5, 0.91])
       .rotation.z = side * 0.41
     const leg = group(parent, [side * 0.069, -0.407, 0])
     for (let i = 0; i < 4; i++)
-      cylinder(leg, i % 2 ? cream : red, 0.039, 0.039, 0.033, [0, -0.016 - i * 0.033, 0], 12)
-    ball(leg, red, 0.054, [side * 0.015, -0.145, 0.022], [1.25, 0.89, 1.54])
-    ball(leg, red, 0.036, [side * 0.068, -0.144, 0.069], [1.48, 0.81, 0.9])
+      cylinder(leg, i % 2 ? cream : accents, 0.039, 0.039, 0.033, [0, -0.016 - i * 0.033, 0], 12)
+    ball(leg, accents, 0.054, [side * 0.015, -0.145, 0.022], [1.25, 0.89, 1.54])
+    ball(leg, accents, 0.036, [side * 0.068, -0.144, 0.069], [1.48, 0.81, 0.9])
       .rotation.z = side * 0.45
-    ball(leg, gold, 0.018, [side * 0.112, -0.118, 0.072])
+    ball(leg, trim, 0.018, [side * 0.112, -0.118, 0.072])
   }
 }
 
-function arm(parent: T.Group, side: number) {
+function arm(parent: T.Group, side: number, coat: T.Material, accents: T.Material) {
   const sleeve = group(parent, [side * 0.09, -0.209, 0])
-  ball(sleeve, green, 0.052, [0, -0.056, 0], [1, 1.76, 1])
+  ball(sleeve, coat, 0.052, [0, -0.056, 0], [1, 1.76, 1])
   cylinder(sleeve, cream, 0.05, 0.052, 0.032, [0, -0.122, 0])
-  ball(sleeve, red, 0.05, [0, -0.171, 0], [1, 1.17, 1])
-  ball(sleeve, red, 0.025, [-side * 0.043, -0.161, 0.018])
+  ball(sleeve, accents, 0.05, [0, -0.171, 0], [1, 1.17, 1])
+  ball(sleeve, accents, 0.025, [-side * 0.043, -0.161, 0.018])
   sleeve.rotation.z = side * 0.56
   return sleeve
 }
 
 // The origin is between the eyes so a hiding place can specify the visible part of the elf.
-export function createElf() {
+export function createElf(decoy?: Decoy) {
   const root = new T.Group()
   const figure = group(root, [0, 0, -0.164])
-  const hat = red.clone()
-  face(figure, hat)
-  outfit(figure)
-  arm(figure, -1)
-  batch(figure)
-
-  const wavingArm = arm(figure, 1)
   const eyes = group(root)
-  for (const side of [-1, 1]) {
-    ball(eyes, ink, 0.028, [side * 0.073, 0, 0], [1, 1.25, 0.62])
-    ball(eyes, lit('#fffaf2'), 0.009, [side * 0.073 - 0.008, 0.012, 0.015])
+  const head = group(figure)
+  const ordinary = group(figure)
+  if (decoy && decoy !== 'impostor') {
+    decoyHead(head, decoy)
+    ordinaryCostume(ordinary, decoy)
+    batch(ordinary)
+  } else {
+    face(head, decoy === 'impostor')
+    for (const side of [-1, 1]) {
+      ball(eyes, ink, 0.028, [side * 0.073, 0, 0], [1, 1.25, 0.62])
+      ball(eyes, lit('#fffaf2'), 0.009, [side * 0.073 - 0.008, 0.012, 0.015])
+    }
+    batch(eyes)
   }
-  batch(eyes)
+  batch(head)
+  const costume = group(figure)
+  const hat = red.clone()
+  const coat = green.clone()
+  const accents = red.clone()
+  cap(costume, hat)
+  outfit(costume, coat, accents, decoy ? silverBell : gold)
+  arm(costume, -1, coat, accents)
+  batch(costume)
+  const bellMaterial = gold.clone()
+  const bell = hatBell(costume, bellMaterial)
+  const wavingArm = arm(costume, 1, coat, accents)
   root.traverse((part) => {
     part.castShadow = part.receiveShadow = false
   })
-  function setGreenHat(enabled: boolean) {
-    hat.copy(enabled ? green : red)
+
+  function dress(place: HidingPlace, golden: boolean) {
+    costume.visible = !decoy || decoy === 'impostor' || golden
+    ordinary.visible = !costume.visible
+    const cloth = place.disguise && fabrics[place.disguise]
+    hat.copy(cloth ?? (place.greenHat ? green : red))
+    coat.copy(cloth ?? green)
+    accents.copy(cloth ?? red)
+    bellMaterial.copy(decoy ? silverBell : cloth ? goldBell : gold)
+    bell.scale.setScalar(cloth ? 1.65 : 1)
   }
+
   function update(seconds: number, found: boolean, easy: boolean) {
     const blink = Math.abs((seconds % 4.1) - 3.7)
     eyes.scale.y = Math.max(0.09, Math.min(1, blink / 0.09))
@@ -126,5 +173,5 @@ export function createElf() {
     const raised = 2.04 + 0.36 * Math.sin(seconds * 10)
     wavingArm.rotation.z = found ? raised : T.MathUtils.lerp(0.56, raised, lift)
   }
-  return { root, update, setGreenHat }
+  return { root, update, dress }
 }

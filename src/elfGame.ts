@@ -1,8 +1,16 @@
 import * as T from 'three'
 import { createElf } from './elf'
-import { elfScale, hidingPlaces, type Difficulty, type HidingPlace } from './hidingPlaces'
+import {
+  decoyReplies,
+  elfScale,
+  extremeRounds,
+  hidingPlaces,
+  type Decoy,
+  type Difficulty,
+  type HidingPlace,
+} from './hidingPlaces'
 
-const hintDelaySeconds = 15
+const hintDelaySeconds = { easy: 0, hard: 15, extreme: 30 }
 const hideAgainDelaySeconds = 2
 const styles = ['ribbon', 'right', 'left'] as const
 
@@ -45,7 +53,7 @@ function animateWrap(
   return left.animate(sheet(-1), timing)
 }
 
-export function elfGame(scene: T.Scene, redraw: () => void) {
+export function elfGame(scene: T.Scene, redraw: () => void, space: T.Group) {
   const menu = document.querySelector<HTMLElement>('#menu-overlay')!
   const wrap = document.querySelector<HTMLElement>('#gift-wrap')!
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
@@ -61,6 +69,10 @@ export function elfGame(scene: T.Scene, redraw: () => void) {
   scene.add(elf.root)
   const level = document.querySelector<HTMLDialogElement>('#elf-level')!
   const places = { easy: hidingPlaces('easy'), hard: hidingPlaces('hard') }
+  const nextExtreme = extremeRounds()
+  let finds = 0
+  let prompt = ''
+  let feedbackTimer: number | undefined
   let difficulty: Difficulty = 'easy'
   let hintTimer: number | undefined
   let hideAgainTimer: number | undefined
@@ -69,16 +81,69 @@ export function elfGame(scene: T.Scene, redraw: () => void) {
   let place = home
   let phase: 'search' | 'hint' | 'revealed' | 'found' = 'search'
 
-  function position(at: HidingPlace) {
+  type Model = ReturnType<typeof createElf>
+  type Figure = { button: HTMLButtonElement; model: Model; at: HidingPlace }
+  let figures: Figure[] = []
+  const models = new Map<Decoy, Model>()
+  const decoyButtons = Array.from({ length: 3 }, () => {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'elf-figure'
+    button.hidden = true
+    menu.append(button)
+    return button
+  })
+
+  function feedback(kind: Decoy) {
+    window.clearTimeout(feedbackTimer)
+    message.textContent = decoyReplies[kind]
+    feedbackTimer = window.setTimeout(() => {
+      message.textContent = phase === 'hint' ? place.hint : phase === 'revealed' ? 'Here I am!' : prompt
+    }, 2200)
+  }
+
+  function pose(model: Model, at: HidingPlace, golden: boolean) {
+    model.root.visible = true
+    model.root.position.set(...at.eyes)
+    model.root.rotation.set(-0.1, Math.atan2(-at.eyes[0], 12 - at.eyes[2]), at.tilt, 'YXZ')
+    model.dress(at, golden)
+  }
+
+  function position(at: HidingPlace, extreme?: ReturnType<typeof nextExtreme>) {
     place = at
-    elf.root.position.set(...at.eyes)
-    elf.root.rotation.set(-0.1, Math.atan2(-at.eyes[0], 12 - at.eyes[2]), at.tilt, 'YXZ')
-    elf.setGreenHat(at.greenHat)
     phase = 'search'
     target.disabled = false
     target.classList.remove('marked')
     start.hidden = at !== home
     controls.hidden = target.hidden = at === home
+    pose(elf, at, false)
+    figures = [{ button: at === home ? start : target, model: elf, at }]
+    for (const model of models.values()) model.root.visible = false
+    for (const button of decoyButtons) button.hidden = true
+    if (extreme) {
+      for (const [i, { kind, place }] of extreme.decoys.entries()) {
+        let model = models.get(kind)
+        if (!model) {
+          model = createElf(kind)
+          scene.add(model.root)
+          models.set(kind, model)
+        }
+        pose(model, place, extreme.golden)
+        const button = decoyButtons[i]
+        button.hidden = button.disabled = false
+        button.onclick = () => feedback(kind)
+        figures.push({ button, model, at: place })
+      }
+      // Tab through the figures from left to right without giving away the elf.
+      const horizontal = ({ at }: Figure) => at.eyes[0] / (12 - at.eyes[2])
+      figures.sort((a, b) => horizontal(a) - horizontal(b))
+      for (const [i, { button }] of figures.entries()) {
+        button.setAttribute('aria-label', `Check figure ${i + 1} from the left`)
+        menu.append(button)
+      }
+    } else {
+      target.setAttribute('aria-label', 'Found the elf')
+    }
     redraw()
   }
 
@@ -95,8 +160,8 @@ export function elfGame(scene: T.Scene, redraw: () => void) {
     action.textContent = label
   }
 
-  function waitForHint() {
-    const deadline = performance.now() + hintDelaySeconds * 1000
+  function waitForHint(delay: number) {
+    const deadline = performance.now() + delay * 1000
     function tick() {
       const remaining = deadline - performance.now()
       if (remaining <= 0) return enableAction('Hint')
@@ -131,17 +196,25 @@ export function elfGame(scene: T.Scene, redraw: () => void) {
     cover.onfinish = () => {
       if (wipe !== cover) return
       round++
-      position(places[difficulty]())
+      if (difficulty === 'extreme') {
+        const extreme = nextExtreme(finds, space.visible)
+        position(extreme.elf, extreme)
+        prompt = extreme.golden ? 'Golden Elf! Find the gold bell.' : 'Find the elf with the gold bell!'
+      } else {
+        position(places[difficulty]())
+        prompt = 'Find the elf!'
+      }
       action.hidden = false
-      message.textContent = 'Find the elf!'
-      action.disabled = difficulty === 'hard'
-      action.textContent = action.disabled ? `Hint in ${hintDelaySeconds}s` : 'Hint'
+      message.textContent = prompt
+      const delay = hintDelaySeconds[difficulty]
+      action.disabled = delay > 0
+      action.textContent = delay ? `Hint in ${delay}s` : 'Hint'
       const reveal = animate(true)
       wipe = reveal
       reveal.onfinish = () => {
         if (wipe !== reveal) return
         removeWrap()
-        if (difficulty === 'hard') waitForHint()
+        if (delay) waitForHint(delay)
         controls.focus({ preventScroll: true })
       }
     }
@@ -151,13 +224,15 @@ export function elfGame(scene: T.Scene, redraw: () => void) {
     removeWrap()
     window.clearTimeout(hintTimer)
     window.clearTimeout(hideAgainTimer)
+    window.clearTimeout(feedbackTimer)
+    finds = 0
     position(home)
     start.focus({ preventScroll: true })
   }
 
   start.onclick = () => level.showModal()
   document.querySelector<HTMLButtonElement>('#elf-back')!.onclick = () => level.close()
-  for (const mode of ['easy', 'hard'] as const) {
+  for (const mode of ['easy', 'hard', 'extreme'] as const) {
     document.querySelector<HTMLButtonElement>(`#elf-${mode}`)!.onclick = () => {
       difficulty = mode
       level.close()
@@ -169,6 +244,7 @@ export function elfGame(scene: T.Scene, redraw: () => void) {
     if (event.key === 'Escape' && (wipe || place !== home)) finish()
   })
   action.onclick = () => {
+    window.clearTimeout(feedbackTimer)
     if (phase === 'search') {
       phase = 'hint'
       message.textContent = place.hint
@@ -183,6 +259,9 @@ export function elfGame(scene: T.Scene, redraw: () => void) {
   }
   target.onclick = () => {
     phase = 'found'
+    window.clearTimeout(feedbackTimer)
+    if (difficulty === 'extreme') finds++
+    for (const button of decoyButtons) button.disabled = true
     redraw()
     target.classList.add('marked')
     target.disabled = true
@@ -195,21 +274,27 @@ export function elfGame(scene: T.Scene, redraw: () => void) {
 
   const centre = new T.Vector3()
   const edge = new T.Vector3()
-  return (camera: T.Camera, seconds: number) => {
-    elf.update(seconds, phase === 'found', place !== home && difficulty === 'easy')
-    const button = place === home ? start : target
-    centre.copy(elf.root.position).project(camera)
-    edge.copy(elf.root.position)
+  function project({ button, model, at }: Figure, camera: T.Camera) {
+    centre.copy(model.root.position).project(camera)
+    edge.copy(model.root.position)
     edge.y += 1
     edge.project(camera)
     const pixelsPerUnit = ((edge.y - centre.y) * innerHeight) / 2
-    const scale = place === home ? place.size : elfScale(place.size, pixelsPerUnit)
-    elf.root.scale.setScalar(scale)
+    const scale = at === home ? at.size : elfScale(at.size, pixelsPerUnit)
+    model.root.scale.setScalar(scale)
     const unit = pixelsPerUnit * scale
     button.style.setProperty('--size', unit.toFixed(1) + 'px')
     button.style.left = (((1 + centre.x) * innerWidth) / 2).toFixed(1) + 'px'
     const y = ((1 - centre.y) * innerHeight) / 2
     button.style.top = y.toFixed(1) + 'px'
-    if (place === home) start.style.setProperty('--offset', (y - innerHeight / 2).toFixed(1) + 'px')
+    if (at === home) start.style.setProperty('--offset', (y - innerHeight / 2).toFixed(1) + 'px')
+  }
+
+  return (camera: T.Camera, seconds: number) => {
+    const easy = place !== home && difficulty === 'easy'
+    for (const figure of figures) {
+      figure.model.update(seconds, figure.model === elf && phase === 'found', easy)
+      project(figure, camera)
+    }
   }
 }
