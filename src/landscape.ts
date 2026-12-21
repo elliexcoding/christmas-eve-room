@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { drawSleigh, sleighFlight } from './sleigh'
 import {
   ball,
   box,
@@ -79,6 +80,14 @@ export function landscape(root: T.Group) {
     fir(p, x, y, 0, h, false)
   ball(p, snow, 1, [-0.6, -2.52, 0.46], [4, 1.14, 0.32])
   batch(p)
+  const flight = sleighFlight()
+  const sleigh = mesh(
+    p,
+    new T.PlaneGeometry(1.9, 0.62),
+    new T.MeshBasicMaterial({ map: texture(760, 248, drawSleigh), transparent: true, depthWrite: false }),
+    [0, 0, -1.72],
+  )
+  sleigh.visible = false
   const data = new Float32Array(480 * 3)
   for (let i = 0; i < data.length; i += 3) {
     data[i] = rand() * 5.6 - 2.8
@@ -103,6 +112,14 @@ export function landscape(root: T.Group) {
     [0, 0, 0],
   )
   return (t: number) => {
+    const progress = flight(t)
+    sleigh.visible = progress !== undefined
+    if (progress !== undefined) {
+      // Start and finish behind the wall, with a shallow arc across the moon.
+      sleigh.position.x = -2.7 + 6.5 * progress
+      sleigh.position.y = 0.88 + 0.38 * Math.sin(pi * progress)
+      sleigh.rotation.z = 0.14 * Math.cos(pi * progress)
+    }
     for (let i = 0; i < data.length; i += 3) {
       pos.array[i] = data[i] + 0.11 * Math.sin(i + t * 0.85)
       pos.array[i + 1] = 2.5 - ((data[i + 1] + 2.5 + t * (0.21 + 0.035 * (i % 7))) % 5)
