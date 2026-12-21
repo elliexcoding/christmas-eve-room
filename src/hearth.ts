@@ -91,10 +91,18 @@ function logs(p: T.Group) {
       [1.4, 0.72, 1],
     )
   }
-  for (let i = 0; i < 5; i++) {
-    const b = group(p, [0, 0.55 + i * 0.053, i % 2 ? 0.12 : -0.25])
-    b.rotation.y = (i % 2 ? 1 : -1) * (0.44 + i * 0.062)
-    b.rotation.z = pi / 2 + (i % 2 ? 0.138 : -0.167)
+  // Three logs on the embers support two shorter logs behind the grate.
+  for (const [x, y, z, yaw, tilt, lengthScale] of [
+    [0, 0.55, -0.54, 0.1, 0.01, 1],
+    [0, 0.55, -0.2, 0.14, -0.01, 1],
+    [0, 0.55, 0.155, 0.14, 0.01, 1],
+    [-0.425, 0.79, -0.145, 1.02, 0.035, 0.69],
+    [0.43, 0.785, -0.145, -0.97, -0.025, 0.7],
+  ]) {
+    const b = group(p, [x, y, z])
+    b.rotation.y = yaw
+    b.rotation.z = pi / 2 + tilt
+    b.scale.set(0.85, lengthScale, 0.85)
     cylinder(b, '#401913', 0.122, 0.142, 1.68, [0, 0, 0], 12)
     for (const s of [-1, 1]) {
       for (let k = 0; k < 5; k++)
