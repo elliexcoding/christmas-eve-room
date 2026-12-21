@@ -115,6 +115,6 @@ window.addEventListener('resize', () => {
 })
 document.addEventListener('visibilitychange', scheduleFrame)
 motion.addEventListener('change', scheduleFrame)
-const updateElf = elfGame(scene, scheduleFrame)
+const updateElf = elfGame(scene, scheduleFrame, theme.space)
 resize()
 scheduleFrame()

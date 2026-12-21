@@ -69,6 +69,16 @@ Select the elf or the green label below the fireplace. Choose a level.
 - **Easy — Little Helpers** gives you a full-sized elf in more visible positions. Hints are available immediately.
 - **Hard — Expert Elf Hunters** hides more of the elf. His size varies from 65% to 90%, and his hat can turn green.
   Hints become available 15 seconds after the wrapping paper clears.
+- **Extreme — Master of Disguise** uses the same size range as Hard. The elf stays still except for blinking.
+  His clothes match each hiding place. In space, look for silver near the planets and the window.
+  Hints become available 30 seconds after the wrapping paper clears.
+
+In Extreme, look for the pointed ears and the **gold bell**.
+Three different characters try to trick you each round.
+You might see an impostor elf with round ears, a snowman, a reindeer, a gingerbread man or mini Santa.
+Select one for a playful reply. You can still use your hint and keep all your finds.
+After five finds, the next round is **Golden Elf**. All three decoys wear elf costumes with silver bells.
+Find the real elf to start the next set of five. Ending the game resets your progress.
 
 On small screens, the game increases the elf’s size to keep his face visible.
 Look for the elf together and select him when you find him.
@@ -77,5 +87,7 @@ When you find him, he hides again after a two-second countdown. Select **End gam
 Use Tab and Enter to play with a keyboard. There is no time limit or score.
 
 [Hiding places](src/hidingPlaces.ts) specify the eye positions for each level, the tilt and the clue.
-When changing the scenery or camera, check that the face is visible in all fourteen places on both levels in portrait and landscape.
+Easy and Hard each have 14 places. Extreme uses all 30 places before it repeats one.
+After a scenery or camera change, check every place in portrait and landscape in both themes.
+Check that the face and bell are visible and that you can select each character separately.
 Run `node --test tests/*.test.*` with Node.js 24 to check the game and the flight timings.

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { elfScale, hidingPlaces, places } from '../src/hidingPlaces.ts'
+import {
+  availableDecoySpots, decoyReplies, elfScale, extremeRounds, extremeSpots, hidingPlaces, places,
+} from '../src/hidingPlaces.ts'
 
 for (const difficulty of ['easy', 'hard']) {
   test(`${difficulty} has separate hiding places for the book and the horse`, () => {
@@ -58,4 +60,91 @@ test('the projected size has a lower limit on small screens', () => {
   assert.ok(elfScale(0.9, 30) < elfScale(1, 30))
   assert.equal(elfScale(0.65, 120), 0.65)
   assert.equal(elfScale(1, 120), 1)
+})
+
+test('extreme uses 30 distinct places and clues without repeating at the boundary', () => {
+  assert.equal(extremeSpots.length, 30)
+  let roll = 0
+  const next = extremeRounds(() => roll)
+  let previous
+  for (roll of [0, 0.999, 0]) {
+    const seen = new Set()
+    const clues = new Set()
+    for (let i = 0; i < 30; i++) {
+      const { elf } = next(i, false)
+      const eyes = elf.eyes.join(',')
+      assert.notEqual(eyes, previous)
+      previous = eyes
+      seen.add(eyes)
+      assert.ok(elf.hint.trim())
+      clues.add(elf.hint)
+      assert.ok(elf.disguise)
+      assert.equal(elf.size, 0.65 + roll * 0.25)
+    }
+    assert.equal(seen.size, 30)
+    assert.equal(clues.size, 30)
+  }
+})
+
+test('the silver disguise is specific to the window and tree in space', () => {
+  const winter = extremeRounds(() => 0)
+  const space = extremeRounds(() => 0)
+  const silvers = []
+  for (let i = 0; i < 30; i++) {
+    const cottage = winter(i, false).elf
+    const lunar = space(i, true).elf
+    assert.deepEqual(lunar.eyes, cottage.eyes)
+    assert.notEqual(cottage.disguise, 'silver')
+    if (lunar.disguise === 'silver') silvers.push(lunar.hint)
+    else assert.equal(lunar.disguise, cottage.disguise)
+  }
+  assert.ok(silvers.some(hint => hint.includes('glass')))
+  assert.ok(silvers.some(hint => hint.includes('tree')))
+})
+
+test('three different decoys share each round without covering another figure', () => {
+  const seen = new Set()
+  for (const roll of [0, 0.25, 0.5, 0.75, 0.999]) {
+    const next = extremeRounds(() => roll)
+    for (let i = 0; i < 30; i++) {
+      const { elf, decoys } = next(i, false)
+      assert.equal(decoys.length, 3)
+      assert.equal(new Set(decoys.map(d => d.kind)).size, 3)
+      for (const { kind } of decoys) {
+        seen.add(kind)
+        assert.ok(decoyReplies[kind].trim())
+      }
+      // Project onto a 320px portrait screen with the room's 12.3-unit field of view.
+      const centres = []
+      for (const { eyes: [x, y, z] } of [elf, ...decoys.map(d => d.place)]) {
+        const pixels = (320 / 12.3) * 12 / (12 - z)
+        const left = x * pixels
+        const top = (3.6 - y) * pixels
+        for (const [cx, cy] of centres) assert.ok(Math.hypot(cx - left, cy - top) >= 44)
+        centres.push([left, top])
+      }
+    }
+  }
+  assert.deepEqual([...seen].sort(), ['gingerbread', 'impostor', 'reindeer', 'santa', 'snowman'])
+})
+
+test('every sequence of legal placements leaves room for the remaining decoys', () => {
+  function check(occupied) {
+    const free = availableDecoySpots(occupied)
+    assert.ok(free.length >= 4 - occupied.length, JSON.stringify(occupied))
+    if (occupied.length < 3) {
+      for (const spot of free) check([...occupied, spot.eyes])
+    }
+  }
+  for (const elf of extremeSpots) check([elf.eyes])
+})
+
+test('five finds unlock one Golden Elf round, then the cycle starts again', () => {
+  const next = extremeRounds(() => 0)
+  const golden = []
+  for (let finds = 0; finds < 14; finds++) {
+    if (next(finds, false).golden) golden.push(finds)
+  }
+  assert.deepEqual(golden, [5, 11])
+  assert.equal(next(0, true).golden, false)
 })

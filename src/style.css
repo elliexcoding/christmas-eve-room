@@ -100,7 +100,7 @@ body::after {
 }
 
 #elf-start,
-#elf-target {
+.elf-figure {
   position: absolute;
   transform: translate(-50%, -42%);
   width: max(44px, var(--size) * 0.76);
@@ -125,7 +125,7 @@ body::after {
     0 0.13em 0 #452712,
     0 0.22em 0.45em #18080888;
 }
-#menu-overlay #elf-target {
+#menu-overlay button.elf-figure {
   cursor: inherit;
   touch-action: manipulation;
 }
@@ -291,6 +291,9 @@ body::after {
 #elf-level #elf-hard {
   background: linear-gradient(#ac2035, #741429);
 }
+#elf-level #elf-extreme {
+  background: linear-gradient(#604088, #362050);
+}
 #elf-level #elf-back {
   font-size: 1em;
   padding: 0.3em;
@@ -322,6 +325,23 @@ body::after {
   }
   #elf-level button {
     padding: 0.4em;
+  }
+}
+
+@media (max-height: 390px) {
+  #elf-level {
+    padding: 0.6em 1em;
+    font-size: 15px;
+  }
+  #elf-level p {
+    display: none;
+  }
+  #elf-level button {
+    margin-top: 0.32em;
+    padding: 0.28em;
+  }
+  #elf-level small {
+    margin-top: 0.2em;
   }
 }
 

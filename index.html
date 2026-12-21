@@ -26,7 +26,7 @@
         <button type="button" id="elf-action">Hint</button>
         <button type="button" id="elf-end">End game</button>
       </section>
-      <button id="elf-target" type="button" aria-label="Found the elf" hidden></button>
+      <button id="elf-target" class="elf-figure" type="button" aria-label="Found the elf" hidden></button>
     </nav>
     <button type="button" id="skip-flight" hidden>Skip flight</button>
     <dialog id="elf-level" aria-labelledby="elf-title">
@@ -39,6 +39,10 @@
       <button id="elf-hard" type="button">
         <strong>Hard</strong> Expert Elf Hunters
         <small>Smaller elf. Hints after 15 seconds.</small>
+      </button>
+      <button id="elf-extreme" type="button">
+        <strong>Extreme</strong> Master of Disguise
+        <small>Three tricksters. Find the gold bell! Hints after 30 seconds.</small>
       </button>
       <button id="elf-back" type="button">Back to the room</button>
     </dialog>
