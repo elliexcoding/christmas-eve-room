@@ -78,7 +78,7 @@ The renderer calculates shadows once. Set `renderer.shadowMap.needsUpdate` when 
 
 ## Play Snowball Showdown
 
-Select the wreath above the fireplace to travel through the window into the snowy garden.
+Select the snow globe in the wreath above the fireplace to travel through the window into the snowy garden.
 Select **Skip animation** or press Escape to skip the journey in either direction.
 Reduced motion skips the journey and stops the falling snow.
 Select **Start Easy mode**. The 60-second clock starts when the elf and Santa are in position.
