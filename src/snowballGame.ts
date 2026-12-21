@@ -1,15 +1,16 @@
 import * as T from 'three'
 import { gardenPose, gardenWindow } from './gardenJourney'
 import { snowGarden } from './snowGarden'
-import { roundTime, santaHit, Showdown, spots, target, warningAt } from './showdown'
+import { levels, roundTime, santaHit, Showdown, target, type Difficulty } from './showdown'
 
 function cue(game: Showdown) {
   if (game.result) return game.result
   if (game.readyIn > 0) return 'Get ready!'
   if (game.ducking) return 'In cover'
   if (game.incoming) return 'Duck now!'
-  if (game.age >= warningAt) return 'Get ready to duck!'
-  return 'Hit the elf!'
+  if (game.age >= game.warningAt) return 'Get ready to duck!'
+  if (game.elves.length === 1) return 'Hit the elf!'
+  return game.elves.some(elf => elf.hitAt !== undefined) ? 'Hit! +10 · One left!' : 'Hit both elves!'
 }
 
 export function snowballGame(
@@ -46,10 +47,11 @@ export function snowballGame(
   let space = false
 
   const playing = () => !!game && !dialog.open
-  function show(heading: string, text: string, action: string) {
+  function show(heading: string, text: string, action?: string) {
     title.textContent = heading
     info.textContent = text
-    play.textContent = action
+    dialog.classList.toggle('welcome', !action)
+    if (action) play.textContent = action
     space = false
     pointer = undefined
     if (game) game.ducking = false
@@ -64,12 +66,7 @@ export function snowballGame(
     skip.hidden = true
     start.hidden = outside
     if (outside) {
-      dialog.classList.add('welcome')
-      show(
-        'Snowball Showdown',
-        '5 hearts · 60 seconds · 10 points per elf',
-        'Start Easy mode',
-      )
+      show('Snowball Showdown', '5 hearts · 60 seconds · 10 points per elf')
     } else {
       renderer.domElement.removeAttribute('aria-hidden')
       menu.inert = false
@@ -99,10 +96,18 @@ export function snowballGame(
     arrive()
     redraw()
   }
+  for (const difficulty of Object.keys(levels) as Difficulty[]) {
+    const button = document.querySelector<HTMLButtonElement>('#snow-' + difficulty)!
+    button.onclick = () => playRound(difficulty)
+  }
   play.onclick = () => {
-    dialog.classList.remove('welcome')
+    if (game) playRound(game.difficulty)
+  }
+
+  function playRound(difficulty: Difficulty) {
     if (!game || game.over) {
-      game = new Showdown(motion.matches ? 'none' : game ? 'replay' : 'welcome')
+      const entrance = motion.matches ? 'none' : game ? 'replay' : 'welcome'
+      game = new Showdown(entrance, difficulty)
       selected = 1
       aim.hidden = true
     }
@@ -168,12 +173,12 @@ export function snowballGame(
     } else if (event.key.startsWith('Arrow')) {
       event.preventDefault()
       const step = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1
-      selected = (selected + step + spots.length) % spots.length
+      selected = (selected + step + game.bankCount) % game.bankCount
       aim.hidden = false
       field.focus()
     } else if (event.key === 'Enter' && event.target === field) {
       aim.hidden = false
-      const { x, y } = target(selected, innerWidth, innerHeight)
+      const { x, y } = target(selected, innerWidth, innerHeight, game.difficulty)
       game.throwAt(x, y, innerWidth, innerHeight)
     }
   })
@@ -215,7 +220,9 @@ export function snowballGame(
       last = ms
       if (game.over) {
         const heading = game.lives ? 'Time’s up!' : 'Out of hearts!'
-        const reason = !game.lives && game.result === santaHit ? 'You hit Santa! ' : ''
+        const reason = !game.lives && game.friendHit
+          ? game.result === santaHit ? 'You hit Santa! ' : 'You hit the reindeer! '
+          : ''
         show(heading, reason + 'You scored ' + game.score + ' points.', 'Play again')
       }
     }
@@ -226,15 +233,18 @@ export function snowballGame(
 
   function updatePanel(game: Showdown) {
     label(message, cue(game))
-    const danger = game.result === santaHit || (game.incoming && !game.ducking)
+    const danger = game.friendHit || (game.incoming && !game.ducking)
     message.classList.toggle('danger', danger)
     label(score, 'Score ' + game.score)
     label(lives, '♥'.repeat(game.lives) + '♡'.repeat(5 - game.lives))
     lives.setAttribute('aria-label', game.lives === 1 ? '1 heart' : game.lives + ' hearts')
     label(time, Math.ceil((roundTime - game.time) / 1000) + 's')
     duck.setAttribute('aria-pressed', String(game.ducking))
-    aim.style.left = spots[selected][0] * 100 + '%'
-    aim.style.top = spots[selected][1] * 100 + '%'
+    if (!aim.hidden) {
+      const { x, y } = target(selected, innerWidth, innerHeight, game.difficulty)
+      aim.style.left = x + 'px'
+      aim.style.top = y + 'px'
+    }
   }
 
   const centre = new T.Vector3()

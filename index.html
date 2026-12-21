@@ -34,7 +34,7 @@
     <button type="button" id="skip-flight" hidden>Skip flight</button>
     <button type="button" id="snow-skip" hidden>Skip animation</button>
     <section id="showdown" aria-label="Snowball Showdown" hidden>
-      <div id="snow-field" tabindex="0" role="group" aria-label="Hit the elf. Avoid Santa. Aim with the arrow keys. Press Enter to throw. Hold Space to duck.">
+      <div id="snow-field" tabindex="0" role="group" aria-label="Hit every elf. Avoid Santa and the reindeer. Aim with the arrow keys. Press Enter to throw. Hold Space to duck.">
         <span id="snow-aim" hidden></span>
       </div>
       <div id="snow-stats">
@@ -49,8 +49,12 @@
     <dialog id="snow-dialog" aria-labelledby="snow-title">
       <h1 id="snow-title">Snowball Showdown</h1>
       <p id="snow-info"></p>
-      <p id="snow-help">Tap the elf or use arrow keys and Enter.<br>Hold Duck or Space to hide.<br>You lose a heart if you hit Santa.</p>
-      <button type="button" id="snow-play" autofocus>Start Easy mode</button>
+      <p id="snow-help">Tap an elf or use the arrow keys and Enter.<br>Hold Duck or Space to hide.<br>Hitting Santa or the reindeer costs a heart.</p>
+      <div id="snow-levels">
+        <button type="button" id="snow-easy" autofocus>Easy</button>
+        <button type="button" id="snow-intermediate">Intermediate</button>
+      </div>
+      <button type="button" id="snow-play">Play again</button>
       <button type="button" id="snow-back">Back to the room</button>
     </dialog>
     <dialog id="elf-level" aria-labelledby="elf-title">

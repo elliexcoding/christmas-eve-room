@@ -647,7 +647,17 @@ body:has(#skip-flight:not([hidden])) #menu-overlay {
   }
 }
 
-#snow-dialog:not(.welcome) #snow-help {
+#snow-levels {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6em;
+}
+#snow-levels button {
+  padding-inline: 0.2em;
+  font-size: min(1.13em, 4.7vw);
+}
+#snow-dialog.welcome #snow-play,
+#snow-dialog:not(.welcome) :is(#snow-help, #snow-levels) {
   display: none;
 }
 #snow-dialog.welcome {
@@ -681,7 +691,7 @@ body:has(#skip-flight:not([hidden])) #menu-overlay {
   margin: 0.15em 0 0;
   font-weight: bold;
 }
-#snow-dialog.welcome :is(#snow-help, button) {
+#snow-dialog.welcome :is(#snow-help, #snow-levels, #snow-back) {
   grid-column: 1 / -1;
 }
 #snow-dialog.welcome #snow-help {
@@ -690,7 +700,7 @@ body:has(#skip-flight:not([hidden])) #menu-overlay {
   color: #f0f9ff;
   font-size: 0.96em;
 }
-#snow-dialog #snow-play {
+#snow-dialog :is(#snow-play, #snow-intermediate) {
   background: linear-gradient(#be223b, #89112c);
   box-shadow: inset 0 0 0 2px #771024, 0 3px 0 #4c1723;
 }
@@ -742,7 +752,6 @@ body:has(#skip-flight:not([hidden])) #menu-overlay {
     font-size: clamp(14px, 4dvh, min(3vw, 16px));
   }
   #snow-dialog.welcome[open] {
-    grid-template-columns: auto 1fr 1fr;
     column-gap: 0.5em;
   }
   #snow-dialog.welcome::before {
@@ -757,13 +766,9 @@ body:has(#skip-flight:not([hidden])) #menu-overlay {
   #snow-dialog.welcome #snow-title {
     font-size: 1.55em;
   }
-  #snow-dialog.welcome :is(#snow-play, #snow-back) {
-    grid-column: auto;
+  #snow-dialog.welcome #snow-levels button {
     margin-top: 0.45em;
     font-size: 1em;
-  }
-  #snow-dialog.welcome #snow-play {
-    grid-column: 1 / 3;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

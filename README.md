@@ -81,15 +81,24 @@ The renderer calculates shadows once. Set `renderer.shadowMap.needsUpdate` when 
 Select the snow globe in the wreath above the fireplace to travel through the window into the snowy garden.
 Select **Skip animation** or press Escape to skip the journey in either direction.
 Reduced motion skips the journey and stops the falling snow.
-Select **Start Easy mode**. The 60-second clock starts when the elf and Santa are in position.
-Click or tap the Naughty Elf to throw a snowball. You can also select a snowbank with the arrow keys and press Enter.
-Hit the elf for 10 points. Avoid Santa with the red no-entry sign.
-Hitting Santa or his sign costs one heart and ends that exchange. Your score stays the same.
-Both characters hide when the elf throws. Your snowball must reach them before then.
+Choose a level. The 60-second clock starts when the characters are in position.
 
-When the elf raises his arm, prepare to duck. Keep the **Hold to duck** button or the space bar pressed until his snowball hits the fort.
+- **Easy** has one elf who throws after four seconds.
+- **Intermediate** has two elves who throw after 2.5 seconds. Hit both in either order to stop the attack.
+  The first hit leaves the other elf active. The deadline stays the same.
+  A red-nosed reindeer joins Santa. Intermediate has seven snowbanks. They form three rows on narrow screens and two rows on wider screens.
+
+Click or tap an elf to throw a snowball. You can also select a snowbank with the arrow keys and press Enter.
+Each hit on an elf scores 10 points. Your snowball must arrive before the elves throw.
+Hitting Santa or the reindeer costs one heart and ends that exchange.
+Santa holds a red no-entry sign only on Easy. Hitting the sign also costs one heart.
+You keep any points you have scored.
+
+When an elf raises a snowball, prepare to duck. Keep **Hold to duck** or the space bar pressed until the snowballs hit the fort.
+One duck blocks both snowballs. Each attack costs at most one heart.
 Release to throw again. The round ends after 60 seconds or when you lose all five hearts.
 Select **Pause** or press Escape to pause. You can resume or return to the room.
+**Play again** starts a new round at the same level.
 
 ## Visual checks
 
