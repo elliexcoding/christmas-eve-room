@@ -90,6 +90,7 @@ export function elfGame(scene: T.Scene, redraw: () => void, space: T.Group, shuf
     const button = document.createElement('button')
     button.type = 'button'
     button.className = 'elf-figure'
+    button.tabIndex = -1
     button.hidden = true
     menu.append(button)
     return button
@@ -114,6 +115,7 @@ export function elfGame(scene: T.Scene, redraw: () => void, space: T.Group, shuf
     place = at
     phase = 'search'
     target.disabled = false
+    target.tabIndex = -1
     target.classList.remove('marked')
     start.hidden = at !== home
     controls.hidden = target.hidden = at === home
@@ -135,7 +137,7 @@ export function elfGame(scene: T.Scene, redraw: () => void, space: T.Group, shuf
         button.onclick = () => feedback(kind)
         figures.push({ button, model, at: place })
       }
-      // Tab through the figures from left to right without giving away the elf.
+      // Give screen readers the same order as the figures on screen.
       const horizontal = ({ at }: Figure) => at.eyes[0] / (12 - at.eyes[2])
       figures.sort((a, b) => horizontal(a) - horizontal(b))
       for (const [i, { button }] of figures.entries()) {
@@ -257,6 +259,7 @@ export function elfGame(scene: T.Scene, redraw: () => void, space: T.Group, shuf
       action.hidden = true
       message.textContent = 'Here I am!'
       target.classList.add('marked')
+      target.tabIndex = 0
       target.focus({ preventScroll: true })
     }
   }
