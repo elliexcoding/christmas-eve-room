@@ -125,11 +125,11 @@ export function glow(p: T.Object3D, at: Point, size: number, color = '#ff9326', 
   sprite.scale.setScalar(size)
   return sprite
 }
-export function shadow(p: T.Object3D, at: Point, w: number, d: number, opacity = 0.82) {
+export function shadow(p: T.Object3D, at: Point, w: number, d: number, opacity = 0.82, color = '#180a0a') {
   const mat = new T.MeshBasicMaterial({
     transparent: true,
     map: shade,
-    color: '#180a0a',
+    color,
     depthWrite: false,
     opacity,
   })

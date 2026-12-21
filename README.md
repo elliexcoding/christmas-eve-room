@@ -62,8 +62,20 @@ Keep objects that need their own movement or input outside groups passed to `bat
 This function combines fixed meshes that share a material, so they lose their individual identities.
 The renderer calculates shadows once. Set `renderer.shadowMap.needsUpdate` when a shadow caster moves.
 
-The wreath above the fireplace is free for another game.
-To give it a launcher, add a link or button to `#menu-overlay` in [index.html](index.html) and project the wreath's position onto it every frame, as [elfGame.ts](src/elfGame.ts) does for the elf.
+## Play Snowball Showdown
+
+Select the wreath above the fireplace to travel through the window into the snowy garden.
+Select **Skip animation** or press Escape to skip the journey in either direction.
+Reduced motion skips the journey and stops the falling snow.
+Select **Start Easy mode**. The 60-second clock starts when the elf and Santa are in position.
+Click or tap the Naughty Elf to throw a snowball. You can also select a snowbank with the arrow keys and press Enter.
+Hit the elf for 10 points. Avoid Santa with the red no-entry sign.
+Hitting Santa or his sign costs one heart and ends that exchange. Your score stays the same.
+Both characters hide when the elf throws. Your snowball must reach them before then.
+
+When the elf raises his arm, prepare to duck. Keep the **Hold to duck** button or the space bar pressed until his snowball hits the fort.
+Release to throw again. The round ends after 60 seconds or when you lose all five hearts.
+Select **Pause** or press Escape to pause. You can resume or return to the room.
 
 ## Visual checks
 

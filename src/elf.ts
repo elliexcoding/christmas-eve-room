@@ -235,5 +235,5 @@ export function createElf(decoy?: Decoy) {
     const raised = 2.04 + 0.36 * Math.sin(seconds * 10)
     wavingArm.rotation.z = found ? raised : T.MathUtils.lerp(0.56, raised, lift)
   }
-  return { root, update, dress }
+  return { root, update, dress, wavingArm }
 }

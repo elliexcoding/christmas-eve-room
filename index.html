@@ -18,6 +18,9 @@
       <button id="elf-start" type="button" aria-label="Play The Naughty Elf" hidden>
         <span>The Naughty Elf</span>
       </button>
+      <button id="snow-start" type="button" aria-label="Play Snowball Showdown" hidden>
+        <span>Snowball Showdown</span>
+      </button>
       <button id="theme-switch" type="button" hidden>
         <span aria-hidden="true"></span>
       </button>
@@ -29,6 +32,27 @@
       <button id="elf-target" class="elf-figure" type="button" aria-label="Found the elf" hidden></button>
     </nav>
     <button type="button" id="skip-flight" hidden>Skip flight</button>
+    <button type="button" id="snow-skip" hidden>Skip animation</button>
+    <section id="showdown" aria-label="Snowball Showdown" hidden>
+      <div id="snow-field" tabindex="0" role="group" aria-label="Hit the elf. Avoid Santa. Aim with the arrow keys. Press Enter to throw. Hold Space to duck.">
+        <span id="snow-aim" hidden></span>
+      </div>
+      <div id="snow-stats">
+        <span id="snow-lives"></span>
+        <span id="snow-score"></span>
+        <span id="snow-time"></span>
+        <button type="button" id="snow-pause">Pause</button>
+      </div>
+      <strong id="snow-message" role="status"></strong>
+      <button type="button" id="snow-duck">Hold to duck</button>
+    </section>
+    <dialog id="snow-dialog" aria-labelledby="snow-title">
+      <h1 id="snow-title">Snowball Showdown</h1>
+      <p id="snow-info"></p>
+      <p id="snow-help">Avoid Santa! Each hit costs a heart.<br>Tap the elf or use the arrow keys and Enter.<br>Hold Duck or Space to hide.</p>
+      <button type="button" id="snow-play" autofocus>Start Easy mode</button>
+      <button type="button" id="snow-back">Back to the room</button>
+    </dialog>
     <dialog id="elf-level" aria-labelledby="elf-title">
       <h1 id="elf-title">The Naughty Elf</h1>
       <p>Choose a level and find the elf together.</p>
