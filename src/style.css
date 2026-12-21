@@ -311,7 +311,7 @@ body::after {
   background: #ffdf93;
   color: #4a240e;
 }
-#elf-level small {
+:is(#elf-level, #snow-levels) small {
   display: block;
   margin-top: 0.4em;
   font-weight: normal;
@@ -612,7 +612,17 @@ body:has(#skip-flight:not([hidden])) #menu-overlay {
   }
 }
 
-#snow-dialog:not(.welcome) #snow-help {
+#snow-levels {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6em;
+}
+#snow-levels button {
+  padding-inline: 0.2em;
+  font-size: min(1.13em, 4.7vw);
+}
+#snow-dialog.welcome #snow-play,
+#snow-dialog:not(.welcome) :is(#snow-help, #snow-levels) {
   display: none;
 }
 #snow-dialog.welcome {
@@ -648,7 +658,7 @@ body:has(#skip-flight:not([hidden])) #menu-overlay {
   color: #fff9e9;
   font-size: 0.93em;
 }
-#snow-dialog #snow-play {
+#snow-dialog :is(#snow-play, #snow-intermediate) {
   background: linear-gradient(#be223b, #89112c);
   box-shadow: inset 0 0 0 2px #771024, 0 3px 0 #4c1723;
 }
@@ -669,9 +679,7 @@ body:has(#skip-flight:not([hidden])) #menu-overlay {
     margin-bottom: 2dvh;
     padding: 0.75em 1em;
   }
-  #snow-dialog.welcome :is(#snow-play, #snow-back) {
-    display: inline-block;
-    width: 47%;
+  #snow-levels button {
     margin-top: 0.25em;
     font-size: 1em;
   }

@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { gardenPose, gardenWindow } from './gardenJourney'
 import { snowGarden } from './snowGarden'
-import { roundTime, santaHit, Showdown, spots, target } from './showdown'
+import { levels, roundTime, santaHit, Showdown, spots, target, type Difficulty } from './showdown'
 
 function cue(game: Showdown) {
   if (game.result) return game.result
@@ -47,10 +47,11 @@ export function snowballGame(
   let space = false
 
   const playing = () => !!game && !dialog.open
-  function show(heading: string, text: string, action: string) {
+  function show(heading: string, text: string, action?: string) {
     title.textContent = heading
     info.textContent = text
-    play.textContent = action
+    dialog.classList.toggle('welcome', !action)
+    if (action) play.textContent = action
     space = false
     pointer = undefined
     if (game) game.ducking = false
@@ -64,12 +65,7 @@ export function snowballGame(
     view.reset()
     skip.hidden = true
     if (outside) {
-      dialog.classList.add('welcome')
-      show(
-        'Snowball Showdown',
-        '5 hearts · 60 seconds · 10 points per elf',
-        'Start Easy mode',
-      )
+      show('Snowball Showdown', '5 hearts · 60 seconds · 10 points per elf')
     } else {
       renderer.domElement.removeAttribute('aria-hidden')
       menu.inert = false
@@ -99,10 +95,22 @@ export function snowballGame(
     arrive()
     redraw()
   }
+  for (const difficulty of Object.keys(levels) as Difficulty[]) {
+    const button = document.querySelector<HTMLButtonElement>('#snow-' + difficulty)!
+    const { startingSpots, releaseAt } = levels[difficulty]
+    const count = startingSpots.length
+    const targets = count === 1 ? '1 elf' : count + ' elves'
+    button.querySelector('small')!.textContent = targets + ' · ' + releaseAt / 1000 + ' seconds'
+    button.onclick = () => playRound(difficulty)
+  }
   play.onclick = () => {
-    dialog.classList.remove('welcome')
+    if (game) playRound(game.difficulty)
+  }
+
+  function playRound(difficulty: Difficulty) {
     if (!game || game.over) {
-      game = new Showdown(motion.matches ? 'none' : game ? 'replay' : 'welcome')
+      const entrance = motion.matches ? 'none' : game ? 'replay' : 'welcome'
+      game = new Showdown(entrance, difficulty)
       selected = 1
       aim.hidden = true
     }
