@@ -73,7 +73,7 @@ function wrapping(bg: string, fg: string) {
   return new T.MeshStandardMaterial({ map })
 }
 
-function paperRibbon({ color }: T.MeshStandardMaterial) {
+export function paperRibbon({ color }: T.MeshStandardMaterial) {
   const band = new T.MeshStandardMaterial({ color, roughness: 0.68 })
   const bow = band.clone()
   bow.side = T.DoubleSide
@@ -135,7 +135,7 @@ function paperBow() {
 
 const bowGeometry = paperBow()
 
-function gift(
+export function gift(
   p: T.Group,
   mat: Finish,
   ribbon: ReturnType<typeof paperRibbon>,

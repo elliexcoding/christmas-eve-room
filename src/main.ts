@@ -10,6 +10,8 @@ import { decorations } from './decorations'
 import { toyButtons, type Toy } from './toys'
 import { roomShuffle } from './shuffle'
 import { elfGame } from './elfGame'
+import { approachWindow } from './gardenJourney'
+import { snowballGame } from './snowballGame'
 
 const canvas = document.querySelector<HTMLCanvasElement>('#scene')!
 if (!canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' })) {
@@ -80,13 +82,16 @@ function resize() {
   camera.fov = T.MathUtils.radToDeg(2 * Math.atan(Math.max(0.338, width / (2 * 12 * aspect))))
   camera.updateProjectionMatrix()
 }
-function render(seconds: number, x: number, y: number) {
+function renderRoom(seconds: number, journey = 0) {
+  const { x, y } = offset
   camera.position.set(x * 0.32, 3.6 + y * 0.17, 12)
   camera.lookAt(0, 2.05, 0)
+  if (journey || camera.zoom !== 1) approachWindow(camera, journey)
   theme.fly(camera, seconds)
   camera.updateMatrixWorld()
   theme.update(camera, seconds)
   updateElf(camera, seconds)
+  showdown.position(camera)
   for (const update of updates) update(seconds)
   renderer.render(scene, camera)
 }
@@ -94,14 +99,18 @@ function render(seconds: number, x: number, y: number) {
 let pendingFrame = 0
 
 function frame(ms: number) {
+  if (showdown.render(ms, renderRoom)) {
+    if (showdown.animating()) pendingFrame = requestAnimationFrame(frame)
+    return
+  }
   if (motion.matches) {
     pointer.set(0, 0)
     offset.set(0, 0)
-    render(0, 0, 0)
+    renderRoom(0)
     return
   }
   offset.lerp(pointer, 0.045)
-  render(ms * 0.001, offset.x, offset.y)
+  renderRoom(ms * 0.001)
   pendingFrame = requestAnimationFrame(frame)
 }
 
@@ -122,5 +131,6 @@ window.addEventListener('resize', () => {
 document.addEventListener('visibilitychange', scheduleFrame)
 motion.addEventListener('change', scheduleFrame)
 const updateElf = elfGame(scene, scheduleFrame, theme.space, shuffle)
+const showdown = snowballGame(scene, renderer, motion, scheduleFrame)
 resize()
 scheduleFrame()
