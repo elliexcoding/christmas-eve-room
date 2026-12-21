@@ -7,8 +7,8 @@ import {
   type Point,
 } from './model'
 import {
-  flightTime, hideTime, incomingTime, riseTime, santaHit, spots, target,
-  welcomeDip, type Showdown,
+  flightTime, hideTime, incomingTime, levels, riseTime, santaHit, target, wideGarden,
+  welcomeDip, type Difficulty, type Showdown,
 } from './showdown'
 import { gift, paperRibbon } from './tree'
 import { drift } from './snowfield'
@@ -185,7 +185,7 @@ export function snowGarden() {
   place(scene, new T.DirectionalLight(0x9adfff, 1.4), [4, 3, -4])
   const backdrop = winterGarden(scene)
   const flakes = snowfall(scene)
-  const banks = spots.map((_, i) => snowbank(scene, i))
+  const banks = levels.intermediate.spots.map((_, i) => snowbank(scene, i))
   const fort = parapet(scene)
   const man = snowman(scene)
   const apron = drift(man, 4)
@@ -232,30 +232,37 @@ export function snowGarden() {
 
   const camera = new T.OrthographicCamera(0, 1, height, 0, 1, 5000)
   camera.position.z = 2500
-  function resize(width: number) {
+  let layout: Difficulty | undefined
+  function resize(width: number, difficulty: Difficulty) {
+    layout = difficulty
+    const wide = wideGarden(difficulty, width, height)
     camera.right = width
     backdrop(width)
     fort.position.x = width / 2
     fort.scale.x = Math.max(0.84, width / 1000)
-    man.position.set(width * 0.112, 245, 265)
+    man.position.set(width * (wide ? 0.075 : 0.112), 245, 265)
     man.scale.setScalar(Math.min(0.86, width / 970))
-    gifts.position.set(width * 0.891, 270, 255)
+    gifts.position.set(width * (wide ? 0.925 : 0.891), 270, 255)
     gifts.scale.setScalar(Math.min(80, width * 0.069))
     banks.forEach((bank, i) => {
-      const { x, y, size } = target(i, width, height)
+      bank.visible = i < levels[difficulty].spots.length
+      if (!bank.visible) return
+      const { x, y, size } = target(i, width, height, difficulty)
       bank.position.set(x, height - y - size * 0.39, 60)
-      bank.scale.set(Math.min(size, width * 0.19), size, size)
+      bank.scale.set(Math.min(size, width * (wide ? 0.145 : 0.19)), size, size)
     })
   }
 
   return (renderer: T.WebGLRenderer, game: Showdown | undefined, seconds: number, settle: number) => {
     const width = height * innerWidth / innerHeight
-    if (camera.right !== width) resize(width)
+    const waving = !game || (!game.result && game.readyIn > riseTime)
+    const difficulty = waving ? 'easy' : game.difficulty
+    if (camera.right !== width || layout !== difficulty) resize(width, difficulty)
     camera.zoom = 1 + (1 - settle) * 0.27
     camera.position.y = 100 * (1 - settle)
     camera.updateProjectionMatrix()
     const age = game?.age ?? 0
-    const friend = target(game?.santaSpot ?? 3, width, height)
+    const friend = target(game?.santaSpot ?? 3, width, height, difficulty)
     const hitSanta = game?.result === santaHit
     const hiding = characterDepths(game, !!seconds)
     const reacting = game?.result && game.readyIn > riseTime && seconds
@@ -269,7 +276,6 @@ export function snowGarden() {
     if (game?.result && game.result !== 'Hit! +10' && seconds && age < 360) {
       splash(hitSanta ? friend : { x: width / 2, y: 580, size: 290 }, age)
     }
-    const waving = !game || (!game.result && game.readyIn > riseTime)
     elves.forEach(({ elf, held, incoming, position }, i) => {
       const player = game?.elves[i]
       incoming.visible = false
@@ -278,7 +284,7 @@ export function snowGarden() {
         elf.root.visible = false
         return
       }
-      const at = target(player?.spot ?? 1, width, height)
+      const at = target(player?.spot ?? 1, width, height, difficulty)
       const { x, y, size } = at
       elf.update(seconds, waving, false)
       elf.wavingArm.rotation.x = 0

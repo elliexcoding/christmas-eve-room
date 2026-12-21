@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { gardenPose, gardenWindow } from './gardenJourney'
 import { snowGarden } from './snowGarden'
-import { levels, roundTime, santaHit, Showdown, spots, target, type Difficulty } from './showdown'
+import { levels, roundTime, santaHit, Showdown, target, type Difficulty } from './showdown'
 
 function cue(game: Showdown) {
   if (game.result) return game.result
@@ -176,12 +176,12 @@ export function snowballGame(
     } else if (event.key.startsWith('Arrow')) {
       event.preventDefault()
       const step = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1
-      selected = (selected + step + spots.length) % spots.length
+      selected = (selected + step + game.bankCount) % game.bankCount
       aim.hidden = false
       field.focus()
     } else if (event.key === 'Enter' && event.target === field) {
       aim.hidden = false
-      const { x, y } = target(selected, innerWidth, innerHeight)
+      const { x, y } = target(selected, innerWidth, innerHeight, game.difficulty)
       game.throwAt(x, y, innerWidth, innerHeight)
     }
   })
@@ -241,8 +241,11 @@ export function snowballGame(
     lives.setAttribute('aria-label', game.lives === 1 ? '1 heart' : game.lives + ' hearts')
     label(time, Math.ceil((roundTime - game.time) / 1000) + 's')
     duck.setAttribute('aria-pressed', String(game.ducking))
-    aim.style.left = spots[selected][0] * 100 + '%'
-    aim.style.top = spots[selected][1] * 100 + '%'
+    if (!aim.hidden) {
+      const { x, y } = target(selected, innerWidth, innerHeight, game.difficulty)
+      aim.style.left = x + 'px'
+      aim.style.top = y + 'px'
+    }
   }
 
   const centre = new T.Vector3()

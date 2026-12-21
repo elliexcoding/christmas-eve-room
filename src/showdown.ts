@@ -1,7 +1,22 @@
+// Each bank specifies the eye position as fractions of the screen and a size multiplier.
+const easyBanks = [
+  [0.18, 0.40, 0.86], [0.5, 0.40, 0.86], [0.82, 0.40, 0.86],
+  [0.32, 0.64, 1], [0.68, 0.64, 1],
+]
+const wideBanks = [
+  [0.14, 0.39, 0.86], [0.38, 0.39, 0.86], [0.62, 0.39, 0.86], [0.86, 0.39, 0.86],
+  [0.255, 0.63, 1], [0.5, 0.63, 1], [0.745, 0.63, 1],
+]
+const narrowBanks = [
+  [0.32, 0.255, 0.86], [0.68, 0.255, 0.86],
+  [0.18, 0.46, 0.93], [0.5, 0.46, 0.93], [0.82, 0.46, 0.93],
+  [0.32, 0.665, 1], [0.68, 0.665, 1],
+]
+
 // All times are milliseconds of active play. Pausing stops this clock.
 export const levels = {
-  easy: { startingSpots: [1], releaseAt: 4000 },
-  intermediate: { startingSpots: [1, 4], releaseAt: 2500 },
+  easy: { spots: easyBanks, startingSpots: [1], releaseAt: 4000 },
+  intermediate: { spots: wideBanks, startingSpots: [1, 4], releaseAt: 2500 },
 } as const
 export type Difficulty = keyof typeof levels
 export const roundTime = 60_000
@@ -11,19 +26,22 @@ export const hideTime = 400
 export const riseTime = 500
 const exchangeTime = hideTime + riseTime
 export const welcomeDip = 240
-export const spots = [
-  [0.18, 0.40], [0.5, 0.40], [0.82, 0.40],
-  [0.32, 0.64], [0.68, 0.64],
-]
 
-export function target(index: number, width: number, height: number) {
-  const [x, y] = spots[index]
-  const size = Math.min(width * 0.4, height * 0.28) * (index < 3 ? 0.86 : 1)
+export function wideGarden(difficulty: Difficulty, width: number, height: number) {
+  return difficulty === 'intermediate' && width >= 0.86 * height
+}
+
+export function target(index: number, width: number, height: number, difficulty: Difficulty = 'easy') {
+  const wide = wideGarden(difficulty, width, height)
+  const narrow = difficulty === 'intermediate' && !wide
+  const [x, y, scale] = (narrow ? narrowBanks : levels[difficulty].spots)[index]
+  const maxWidth = wide ? 0.305 : 0.4
+  const size = Math.min(width * maxWidth, height * (narrow ? 0.215 : 0.28)) * scale
   return { x: x * width, y: y * height, size }
 }
 
-export function onTarget(index: number, x: number, y: number, width: number, height: number) {
-  const elf = target(index, width, height)
+export function onTarget(index: number, x: number, y: number, width: number, height: number, difficulty: Difficulty = 'easy') {
+  const elf = target(index, width, height, difficulty)
   const radius = Math.max(22, elf.size * 0.32)
   return Math.abs(x - elf.x) <= radius && Math.abs(y - elf.y) <= radius
 }
@@ -32,8 +50,7 @@ export const santaHit = 'You hit Santa! −1 heart'
 export const santaSign = { x: 0.332, y: 0.047, radius: 0.106 }
 
 // Only penalise a direct hit. Leave the space around the hat and sign safe.
-function hitsSanta(index: number, x: number, y: number, width: number, height: number) {
-  const santa = target(index, width, height)
+function hitsSanta(santa: ReturnType<typeof target>, x: number, y: number) {
   const dx = (x - santa.x) / santa.size
   const dy = (santa.y - y) / santa.size
   const head = (dx / 0.244) ** 2 + (dy / 0.3) ** 2 <= 1
@@ -48,11 +65,6 @@ function hitsSanta(index: number, x: number, y: number, width: number, height: n
 type Result = 'Hit! +10' | 'You ducked!' | 'You lost a heart!' | typeof santaHit
 type Elf = { spot: number, hitAt?: number }
 type Shot = { x: number, y: number, start: number, hit?: Elf | 'santa' }
-
-function pickBank(excluded: number[]) {
-  const choices = spots.map((_, i) => i).filter(i => !excluded.includes(i))
-  return choices[Math.floor(Math.random() * choices.length)]
-}
 
 export class Showdown {
   time = 0
@@ -70,6 +82,7 @@ export class Showdown {
   private opening = 0
 
   readonly difficulty: Difficulty
+  readonly bankCount: number
   readonly releaseAt: number
   readonly warningAt: number
 
@@ -77,6 +90,7 @@ export class Showdown {
     this.difficulty = difficulty
     const level = levels[difficulty]
     this.elves = level.startingSpots.map(spot => ({ spot }))
+    this.bankCount = level.spots.length
     this.releaseAt = level.releaseAt
     this.warningAt = this.releaseAt - 1400
     if (entrance !== 'none') this.opening = riseTime
@@ -103,10 +117,17 @@ export class Showdown {
   throwAt(x: number, y: number, width: number, height: number) {
     if (this.over || this.readyIn > 0 || this.ducking || this.incoming || this.time < this.ready) return
     const shot: Shot = { x: x / width, y: y / height, start: this.time }
-    shot.hit = this.elves.find(elf => elf.hitAt === undefined && onTarget(elf.spot, x, y, width, height))
-    if (!shot.hit && hitsSanta(this.santaSpot, x, y, width, height)) shot.hit = 'santa'
+    shot.hit = this.elves.find(elf =>
+      elf.hitAt === undefined && onTarget(elf.spot, x, y, width, height, this.difficulty))
+    const santa = target(this.santaSpot, width, height, this.difficulty)
+    if (!shot.hit && hitsSanta(santa, x, y)) shot.hit = 'santa'
     this.shot = shot
     this.ready = this.time + 550
+  }
+
+  private pickBank(excluded: number[]) {
+    const choices = levels[this.difficulty].spots.map((_, i) => i).filter(i => !excluded.includes(i))
+    return choices[Math.floor(Math.random() * choices.length)]
   }
 
   // A critically damped spring preserves velocity when the player changes direction.
@@ -133,9 +154,9 @@ export class Showdown {
       if (previousAge < hideTime && this.age >= hideTime) {
         const previous = this.elves.map(elf => elf.spot)
         const [first, second] = this.elves
-        first.spot = pickBank(previous)
-        this.santaSpot = pickBank([...previous, first.spot, this.santaSpot])
-        if (second) second.spot = pickBank([first.spot, this.santaSpot, second.spot])
+        first.spot = this.pickBank(previous)
+        this.santaSpot = this.pickBank([...previous, first.spot, this.santaSpot])
+        if (second) second.spot = this.pickBank([first.spot, this.santaSpot, second.spot])
         for (const elf of this.elves) elf.hitAt = undefined
       }
       if (this.readyIn <= 0) {

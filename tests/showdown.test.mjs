@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  Showdown, flightTime, hideTime, incomingTime, riseTime, roundTime, target, spots, onTarget, welcomeDip,
+  Showdown, flightTime, hideTime, incomingTime, levels, riseTime, roundTime, target, onTarget, welcomeDip,
 } from '../src/showdown.ts'
 
+const spots = levels.easy.spots
 const releaseAt = 4000 // Easy mode
 const intermediateReleaseAt = 2500
 
@@ -13,6 +14,25 @@ test('each snowbank has a distinct target in landscape and portrait', () => {
       const { x, y } = target(index, width, height)
       for (const other of spots.keys())
         assert.equal(onTarget(other, x, y, width, height), index === other)
+    }
+  }
+})
+
+test('seven Intermediate banks keep separate 44-pixel or larger targets with room for signs', () => {
+  assert.equal(levels.easy.spots.length, 5)
+  assert.equal(levels.intermediate.spots.length, 7)
+  for (const [width, height] of [[320, 568], [375, 812], [768, 1024], [860, 1000], [568, 320], [1280, 720]]) {
+    const banks = levels.intermediate.spots.map((_, i) => target(i, width, height, 'intermediate'))
+    for (const bank of banks) {
+      const { x, y, size } = bank
+      assert.ok(size * 0.64 >= 44)
+      assert.ok(x - size * 0.4 >= 0 && x + size * 0.44 <= width)
+      assert.ok(y - size * 0.4 > 54 && y + size * 0.32 < height * 0.78)
+      for (const other of banks) {
+        if (bank === other) continue
+        const gap = Math.max(Math.abs(other.x - x), Math.abs(other.y - y))
+        assert.ok(gap > size * 0.44 + other.size * 0.32)
+      }
     }
   }
 })
@@ -271,7 +291,7 @@ test('Intermediate gives 2.5 seconds before the elves throw and one second to du
 })
 
 function aimAt(game, spot) {
-  const { x, y } = target(spot, 375, 812)
+  const { x, y } = target(spot, 375, 812, game.difficulty)
   game.throwAt(x, y, 375, 812)
   game.advance(flightTime)
 }
@@ -315,7 +335,8 @@ test('Intermediate moves all three characters under cover and keeps Santa off bo
 test('a late first hit still leaves the other elf free to throw on the same frame', () => {
   const game = new Showdown('none', 'intermediate')
   game.advance(intermediateReleaseAt - flightTime - 1)
-  game.throwAt(500, 400, 1000, 1000)
+  const { x, y } = target(1, 1000, 1000, game.difficulty)
+  game.throwAt(x, y, 1000, 1000)
   game.advance(flightTime + incomingTime + 1)
   assert.equal(game.score, 10)
   assert.equal(game.lives, 4)
@@ -326,7 +347,8 @@ test('the first hit never extends the Intermediate deadline for the second snowb
     const game = new Showdown('none', 'intermediate')
     aimAt(game, 4)
     game.advance(intermediateReleaseAt - game.time - flightTime - early)
-    game.throwAt(500, 400, 1000, 1000)
+    const { x, y } = target(1, 1000, 1000, game.difficulty)
+    game.throwAt(x, y, 1000, 1000)
     game.advance(flightTime + 50)
     assert.equal(game.incoming, !early)
     assert.equal(game.score, early ? 20 : 10)
