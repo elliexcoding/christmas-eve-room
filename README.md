@@ -26,8 +26,21 @@ Run `pnpm run preview` to serve that build locally.
 Select the rocking horse, nutcracker, train, gingerbread house or teddy bear. You can also use Tab and Enter.
 Select a present to make the parcels jump in turn. Select the books on the shelves to start a golden wave.
 Select the open storybook to see a paper cottage and Christmas tree unfold from the pages.
+Select the hot chocolate to see steam rise from the cup.
+Select the star on top of the tree three times. The lights flash “Merry Christmas” in Morse code.
+An eight-second colour wave follows, then the warm lights return.
 Each decoration moves once and returns to rest. You can play with several at the same time.
 The decorations stay still during flights, during the elf game and when reduced motion is on.
+
+<details>
+<summary>Secret toy reward (spoiler)</summary>
+
+Select the teddy bear, rocking horse, nutcracker, gingerbread house and train once each, in any order.
+When the fifth toy finishes moving, the Golden Train takes presents around the tree.
+Select the train again to repeat the journey. On the Moon, it flies above the branches.
+Changing the theme keeps your progress. If session storage is available, the tab also remembers your progress after a reload.
+
+</details>
 
 ## Switch the room theme
 
@@ -54,6 +67,7 @@ Add models to that group and optionally return an update function that receives 
 - [tree.ts](src/tree.ts) builds the tree and presents.
 - [decorations.ts](src/decorations.ts) adds the toys, open storybook and snowboard.
 - [toys.ts](src/toys.ts) positions the buttons over the toys and controls when each animation starts and stops.
+- [train.ts](src/train.ts) builds the train and animates the journeys along the paths in [trainRoute.ts](src/trainRoute.ts).
 - [furniture.ts](src/furniture.ts) builds the armchair and table.
 - [festive.ts](src/festive.ts) and [model.ts](src/model.ts) provide reusable decorations, shapes and materials.
 

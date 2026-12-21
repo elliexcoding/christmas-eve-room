@@ -1,8 +1,8 @@
 import * as T from 'three'
 import { ball, batch, box, cylinder, glow, gold, group, line, lit, pi, relief, ruby, shadow } from './model'
-import { star } from './festive'
+import { train } from './train'
 import type { RoomShuffle } from './shuffle'
-import type { Toy } from './toys'
+import { connectTrain, type Toy } from './toys'
 import { rockingHorse } from './rockingHorse'
 import { storybook } from './storybook'
 import { snowboard } from './snowboard'
@@ -55,6 +55,7 @@ function teddy(root: T.Group): Toy {
   ball(paw, fur, 0.1, [0, -0.139, 0], [1, 1.55, 1])
   return {
     base: bear, label: 'Wave to the teddy bear', width: 0.78, height: 0.96, duration: 1.9,
+    narrow: true,
     pose(t) {
       const lift = T.MathUtils.smoothstep(Math.min(t, 1 - t), 0, 0.24)
       head.rotation.z = 0.13 + lift * (0.28 + 0.08 * Math.sin(4 * pi * t))
@@ -168,62 +169,17 @@ function nutcracker(root: T.Group): Toy {
   }
 }
 
-function train(root: T.Group): Toy {
-  const base = group(root, [-1.51, 0.02, 2.14])
-  base.rotation.y = -0.09
-  const toy = group(base)
-  shadow(toy, [0, 0.006, 0], 2.09, 0.63)
-  box(toy, gold, [1.42, 0.047, 0.165], [0, 0.137, 0])
-  box(toy, ruby, [0.51, 0.17, 0.3], [-0.465, 0.229, 0], 0.018)
-  box(toy, pine, [0.544, 0.04, 0.334], [-0.465, 0.304, 0], 0.01)
-  for (const [i, colour] of [gold, ruby, gold].entries())
-    ball(toy, colour, 0.09, [-0.627 + i * 0.155, i === 1 ? 0.365 : 0.324, 0])
-  box(toy, ruby, [0.854, 0.096, 0.324], [0.28, 0.188, 0], 0.018)
-  box(toy, pine, [0.327, 0.343, 0.302], [0.032, 0.397, 0], 0.014)
-  box(toy, gold, [0.202, 0.175, 0.31], [0.032, 0.422, 0], 0.018)
-  box(toy, navy, [0.157, 0.13, 0.318], [0.032, 0.422, 0], 0.018)
-  box(toy, ruby, [0.408, 0.079, 0.393], [0.032, 0.58, 0], 0.033)
-  cylinder(toy, pine, 0.134, 0.134, 0.442, [0.397, 0.34, 0]).rotation.z = pi / 2
-  for (const x of [0.252, 0.596])
-    cylinder(toy, gold, 0.14, 0.14, 0.035, [x, 0.34, 0]).rotation.z = pi / 2
-  cylinder(toy, navy, 0.069, 0.048, 0.15, [0.5, 0.523, 0])
-  cylinder(toy, gold, 0.078, 0.078, 0.035, [0.5, 0.586, 0])
-  for (const x of [-0.609, -0.326, 0.007, 0.255, 0.511]) {
-    cylinder(toy, navy, 0.107, 0.107, 0.36, [x, 0.107, 0]).rotation.x = pi / 2
-    cylinder(toy, ruby, 0.078, 0.078, 0.367, [x, 0.107, 0]).rotation.x = pi / 2
-    ball(toy, gold, 0.031, [x, 0.107, 0.185])
-  }
-  batch(toy)
-  const sparks = Array.from({ length: 3 }, () => {
-    const spark = star(toy, [0.5, 0.6, 0])
-    batch(spark)
-    spark.visible = false
-    return spark
-  })
-  return {
-    base, label: 'Send the toy train puffing along', width: 1.54, height: 0.68, duration: 2.5,
-    pose(t) {
-      toy.position.x = 0.32 * Math.sin(pi * t) ** 2
-      sparks.forEach((spark, i) => {
-        const rise = T.MathUtils.clamp((t - i * 0.2) / 0.55, 0, 1)
-        spark.visible = rise > 0 && rise < 1
-        spark.position.set(0.5 - 0.54 * rise ** 2, 0.6 + 0.84 * rise, 0)
-        spark.rotation.z = rise * pi
-        spark.scale.setScalar(0.27 * Math.sin(pi * rise))
-      })
-    },
-  }
-}
-
-export function decorations(root: T.Group, toys: Toy[], shuffle: RoomShuffle) {
+export function decorations(root: T.Group, toys: Toy[], shuffle: RoomShuffle, space: T.Group) {
   snowboard(root)
   batch(root)
   const book = storybook(root)
-  const engine = train(root)
+  const { engine, journey } = train(root, space)
   const horse = rockingHorse(root)
   const soldier = nutcracker(root)
   const bear = teddy(root)
-  toys.push(book, engine, horse, soldier, gingerbread(root), bear)
+  const house = gingerbread(root)
+  connectTrain({ train: engine, horse, nutcracker: soldier, gingerbread: house, teddy: bear }, journey)
+  toys.push(book, engine, horse, soldier, house, bear)
   shuffle.add('book', book.cover, [3.05, 0, 0], 0.48)
   shuffle.add('horse', horse.base, [-2.76, 0, 0])
   shuffle.add('train', engine.base, [1.95, 0, 0])

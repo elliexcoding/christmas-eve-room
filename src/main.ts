@@ -60,7 +60,7 @@ const builders: Record<string, (root: T.Group) => Update | void> = {
   hearth: (root) => hearth(root, shuffle),
   tree: (root) => tree(root, theme.space, toys, shuffle),
   furniture: (root) => furniture(root, toys),
-  decorations: (root) => decorations(root, toys, shuffle),
+  decorations: (root) => decorations(root, toys, shuffle, theme.space),
 }
 for (const [name, build] of Object.entries(builders)) {
   const root = group(scene)
