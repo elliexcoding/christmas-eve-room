@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { decoyHead, ordinaryCostume } from './decoys'
-import type { Decoy, HidingPlace } from './hidingPlaces'
-import { ball, batch, box, cylinder, gold, group, line, lit, mesh, relief } from './model'
+import type { Decoy, Disguise, HidingPlace } from './hidingPlaces'
+import { ball, batch, box, cylinder, gold, group, line, lit, mesh, relief, texture } from './model'
 
 const red = new T.MeshStandardMaterial({ color: '#e81633', emissive: '#670319' })
 const green = new T.MeshStandardMaterial({ color: '#068954', emissive: '#003825' })
@@ -23,7 +23,51 @@ const fabrics = {
 const goldBell = new T.MeshStandardMaterial({ color: '#ffbc00', emissive: '#ffad00', metalness: 0.5 })
 const silverBell = new T.MeshStandardMaterial({ color: '#c6eeff', emissive: '#89cfff', metalness: 0.5 })
 
-function cap(parent: T.Group, clothColour: T.MeshStandardMaterial) {
+// The front of the sphere is at one quarter of the texture width.
+// Leave gaps around the eyes and mouth, with bare skin between the brush strokes.
+const paintedFaces = new Map<Disguise, T.MeshStandardMaterial>()
+function facePaint(disguise: Disguise) {
+  const cached = paintedFaces.get(disguise)
+  if (cached) return cached
+  const colour = fabrics[disguise].color
+  const map = texture(256, 128, c => {
+    c.fillStyle = skin.color.getStyle()
+    c.fillRect(0, 0, 256, 128)
+    c.fillStyle = colour.getStyle()
+    c.fill(new Path2D('M0 31 H128 V58 Q103 51 85 60 L88 56 Q71 58 60 73 L58 60 Q44 55 28 68 L0 79 Z'))
+    c.fill(new Path2D('M0 78 Q28 66 44 74 L56 71 Q45 81 46 93 L31 107 H0 Z'))
+    c.fill(new Path2D('M69 73 Q88 72 96 57 L92 65 L128 44 V106 L72 106 Q91 94 78 82 L85 81 Z'))
+    c.fill(new Path2D('M24 109 Q37 96 57 91 L52 96 Q72 92 90 83 L84 113 H24 Z'))
+    c.fillStyle = colour.clone().multiplyScalar(0.36).getStyle()
+    c.fill(new Path2D('M0 53 Q33 55 62 42 L50 53 Q19 60 0 73 Z'))
+    c.fill(new Path2D('M12 84 L51 75 L32 91 L39 84 L16 100 Z'))
+    c.fill(new Path2D('M75 79 Q107 70 128 56 V76 L97 84 L101 80 L85 86 Z'))
+    c.fill(new Path2D('M49 108 Q76 91 94 94 L83 103 L88 101 L69 110 Z'))
+  })
+  const material = new T.MeshStandardMaterial({ map, emissiveMap: map, emissive: '#a37966' })
+  paintedFaces.set(disguise, material)
+  return material
+}
+
+let mottledCloth: T.Texture | undefined
+function clothPattern() {
+  return mottledCloth ??= texture(128, 64, c => {
+    c.fillStyle = '#ffffff'
+    c.fillRect(0, 0, 128, 64)
+    // The front of the hat and coat crosses the texture seam.
+    for (const offset of [0, 128]) {
+      c.save()
+      c.translate(offset, 0)
+      c.fillStyle = '#838383'
+      c.fill(new Path2D('M-50 32 Q-16 44 -19 25 T8 15 Q30 18 37 0 H62 Q51 40 17 33 T-11 54 L-40 64 Z'))
+      c.fillStyle = '#bfbfbf'
+      c.fill(new Path2D('M-43 0 H20 Q-14 6 -27 31 L-43 20 Z M-7 64 Q1 35 18 44 T50 30 V64 Z'))
+      c.restore()
+    }
+  })
+}
+
+function cap(parent: T.Group, clothColour: T.MeshStandardMaterial, band: T.Material) {
   // Each ring follows the bend of the hat, from its fur trim to the bell.
   const rings = [
     // centre x, centre y, radius, tilt
@@ -46,7 +90,7 @@ function cap(parent: T.Group, clothColour: T.MeshStandardMaterial) {
   }
   cloth.computeVertexNormals()
   mesh(parent, cloth, clothColour, [0, 0, 0])
-  ball(parent, cream, 0.221, [0, 0.128, 0], [1, 0.235, 1])
+  ball(parent, band, 0.221, [0, 0.128, 0], [1, 0.235, 1])
 }
 
 function hatBell(parent: T.Group, material: T.Material) {
@@ -59,7 +103,9 @@ function hatBell(parent: T.Group, material: T.Material) {
 
 function face(parent: T.Group, roundEars: boolean) {
   ball(parent, hair, 0.2, [0, 0.026, -0.025], [1, 0.96, 0.93])
-  ball(parent, skin, 0.195, [0, 0.012, 0], [1, 0.9, 0.91])
+  const cheeks = lit('#ff786a').clone()
+  // A separate material keeps batch() from merging the painted face with the ears.
+  const complexion = ball(parent, skin.clone(), 0.195, [0, 0.012, 0], [1, 0.9, 0.91])
   for (const side of [-1, 1]) {
     if (roundEars) {
       ball(parent, skin, 0.062, [side * 0.208, 0, 0.012])
@@ -75,7 +121,7 @@ function face(parent: T.Group, roundEars: boolean) {
         side * 0.69
     }
     ball(parent, hair, 0.038, [side * 0.171, 0.064, 0.06], [0.9, 1.63, 1.2])
-    ball(parent, lit('#ff786a'), 0.038, [side * 0.12, -0.039, 0.13], [1, 0.59, 0.25])
+    ball(parent, cheeks, 0.038, [side * 0.12, -0.039, 0.13], [1, 0.59, 0.25])
       .rotation.y = side * 0.67
   }
   ball(parent, hair, 0.054, [-0.063, 0.097, 0.144], [1.52, 0.64, 0.67]).rotation.z = 0.32
@@ -87,6 +133,10 @@ function face(parent: T.Group, roundEars: boolean) {
     [0.028, -0.07, 0.156],
     [0.057, -0.045, 0.16],
   ])
+  return (paint?: Disguise) => {
+    cheeks.visible = !paint
+    complexion.material = paint ? facePaint(paint) : skin
+  }
 }
 
 function outfit(parent: T.Group, coat: T.Material, accents: T.Material, trim: T.Material) {
@@ -126,12 +176,13 @@ export function createElf(decoy?: Decoy) {
   const eyes = group(root)
   const head = group(figure)
   const ordinary = group(figure)
+  let paintFace: ((paint?: Disguise) => void) | undefined
   if (decoy && decoy !== 'impostor') {
     decoyHead(head, decoy)
     ordinaryCostume(ordinary, decoy)
     batch(ordinary)
   } else {
-    face(head, decoy === 'impostor')
+    paintFace = face(head, decoy === 'impostor')
     for (const side of [-1, 1]) {
       ball(eyes, ink, 0.028, [side * 0.073, 0, 0], [1, 1.25, 0.62])
       ball(eyes, lit('#fffaf2'), 0.009, [side * 0.073 - 0.008, 0.012, 0.015])
@@ -143,7 +194,8 @@ export function createElf(decoy?: Decoy) {
   const hat = red.clone()
   const coat = green.clone()
   const accents = red.clone()
-  cap(costume, hat)
+  const band = cream.clone()
+  cap(costume, hat, band)
   outfit(costume, coat, accents, decoy ? silverBell : gold)
   arm(costume, -1, coat, accents)
   batch(costume)
@@ -158,10 +210,20 @@ export function createElf(decoy?: Decoy) {
     costume.visible = !decoy || decoy === 'impostor' || golden
     ordinary.visible = !costume.visible
     const cloth = place.disguise && fabrics[place.disguise]
+    const hadPattern = !!hat.map
     hat.copy(cloth ?? (place.greenHat ? green : red))
     coat.copy(cloth ?? green)
     accents.copy(cloth ?? red)
+    paintFace?.(place.facePaint ? place.disguise : undefined)
+    band.copy(place.facePaint && cloth ? cloth : cream)
+    if (place.facePaint) {
+      hat.map = coat.map = clothPattern()
+      hat.emissiveMap = coat.emissiveMap = hat.map
+    }
+    // Three.js uses a different shader when a material gains or loses a texture.
+    if (hadPattern !== !!hat.map) hat.needsUpdate = coat.needsUpdate = true
     bellMaterial.copy(decoy ? silverBell : cloth ? goldBell : gold)
+    if (place.facePaint) bellMaterial.emissiveIntensity = 0.55
     bell.scale.setScalar(cloth ? 1.65 : 1)
   }
 

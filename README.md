@@ -81,8 +81,10 @@ Select the elf or the green label below the fireplace. Choose a level.
 - **Extreme — Master of Disguise** uses the same size range as Hard. The elf stays still except for blinking.
   His clothes match each hiding place. In space, look for silver near the planets and the window.
   Hints become available 30 seconds after the wrapping paper clears.
+- **Legendary — Christmas Chameleon** adds patches of face paint and a patterned hat and coat to match the hiding place.
+  Look for his eyes and smile between the paint strokes. Hints still unlock 30 seconds after the wrapping paper clears.
 
-In Extreme, look for the pointed ears and the **gold bell**.
+In Extreme and Legendary, look for the pointed ears and the **gold bell**.
 Three different characters try to trick you each round.
 You might see an impostor elf with round ears, a snowman, a reindeer, a gingerbread man or mini Santa.
 Select one for a playful reply. You can still use your hint and keep all your finds.
@@ -96,7 +98,7 @@ When you find him, he hides again after a two-second countdown. Select **End gam
 Use Tab and Enter to play with a keyboard. There is no time limit or score.
 
 [Hiding places](src/hidingPlaces.ts) specify the eye positions for each level, the tilt and the clue.
-Easy and Hard each have 14 places. Extreme uses all 30 places before it repeats one.
+Easy and Hard each have 14 places. Extreme and Legendary share 30 places. The elf uses all 30 before he repeats one.
 After a scenery or camera change, check every place in portrait and landscape in both themes.
 Check that the face and bell are visible and that you can select each character separately.
 Run `node --test tests/*.test.*` with Node.js 24 to check the game, flights and decoration animations.

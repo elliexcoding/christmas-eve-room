@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  availableDecoySpots, decoyReplies, elfScale, extremeRounds, extremeSpots, hidingPlaces, places,
+  availableDecoySpots, decoyReplies, elfScale, extremeRounds, extremeSpots, hidingPlaces, hintDelaySeconds, places,
 } from '../src/hidingPlaces.ts'
 
 for (const difficulty of ['easy', 'hard']) {
@@ -147,4 +147,30 @@ test('five finds unlock one Golden Elf round, then the cycle starts again', () =
   }
   assert.deepEqual(golden, [5, 11])
   assert.equal(next(0, true).golden, false)
+})
+
+test('Legendary paints only the real elf and keeps the Extreme rules in both themes', () => {
+  assert.equal(hintDelaySeconds.legendary, 30)
+  for (const space of [false, true]) {
+    const extreme = extremeRounds(() => 0)
+    const legendary = extremeRounds(() => 0)
+    for (let finds = 0; finds < extremeSpots.length; finds++) {
+      const normal = extreme(finds, space, 'extreme')
+      const painted = legendary(finds, space, 'legendary')
+      assert.ok(!normal.elf.facePaint)
+      assert.deepEqual(painted.elf, { ...normal.elf, facePaint: true })
+      assert.equal(painted.golden, normal.golden)
+      assert.deepEqual(painted.decoys, normal.decoys)
+      assert.ok(painted.decoys.every(({ place }) => !place.facePaint))
+    }
+  }
+})
+
+test('switching between Legendary and Extreme changes paint without repeating a place', () => {
+  const next = extremeRounds(() => 0)
+  const painted = next(0, false, 'legendary').elf
+  const plain = next(0, false, 'extreme').elf
+  assert.notDeepEqual(painted.eyes, plain.eyes)
+  assert.ok(painted.facePaint)
+  assert.ok(!plain.facePaint)
 })

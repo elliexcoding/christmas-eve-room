@@ -1,6 +1,7 @@
 import type { Point } from './model'
 
-export type Difficulty = 'easy' | 'hard' | 'extreme'
+export const hintDelaySeconds = { easy: 0, hard: 15, extreme: 30, legendary: 30 }
+export type Difficulty = keyof typeof hintDelaySeconds
 
 export interface HidingPlace {
   eyes: Point
@@ -9,6 +10,7 @@ export interface HidingPlace {
   hint: string
   greenHat: boolean
   disguise?: Disguise
+  facePaint?: boolean
 }
 
 interface Spot {
@@ -133,7 +135,7 @@ export function availableDecoySpots(occupied: readonly Point[]) {
 
 export function extremeRounds(random = Math.random) {
   const draw = drawFrom(extremeSpots, random)
-  return (finds: number, space: boolean) => {
+  return (finds: number, space: boolean, mode: 'extreme' | 'legendary' = 'extreme') => {
     const kinds = Object.keys(decoyReplies) as Decoy[]
     const occupied: Point[] = []
     function position(spot: ExtremeSpot): HidingPlace {
@@ -146,6 +148,7 @@ export function extremeRounds(random = Math.random) {
       }
     }
     const elf = position(draw())
+    elf.facePaint = mode === 'legendary'
     const decoys = Array.from({ length: 3 }, () => {
       const [kind] = kinds.splice(Math.floor(random() * kinds.length), 1)
       const free = availableDecoySpots(occupied)

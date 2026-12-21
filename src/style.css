@@ -321,6 +321,9 @@ body::after {
 #elf-level #elf-extreme {
   background: linear-gradient(#604088, #362050);
 }
+#elf-level #elf-legendary {
+  background: linear-gradient(#1d607b, #122d50);
+}
 #elf-level #elf-back {
   font-size: 1em;
   padding: 0.3em;
@@ -340,7 +343,7 @@ body::after {
   color: #fff1ce;
   background: #25483c;
 }
-@media (max-height: 490px) {
+@media (max-height: 625px) {
   #elf-title::before {
     display: none;
   }
@@ -355,7 +358,7 @@ body::after {
   }
 }
 
-@media (max-height: 390px) {
+@media (max-height: 450px) {
   #elf-level {
     padding: 0.6em 1em;
     font-size: 15px;
@@ -369,6 +372,24 @@ body::after {
   }
   #elf-level small {
     margin-top: 0.2em;
+  }
+}
+
+@media (max-height: 450px) and (min-width: 540px) {
+  #elf-level[open] {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: 0.55em;
+    width: min(94vw, 46em);
+  }
+  #elf-title,
+  #elf-level #elf-back {
+    grid-column: 1 / -1;
+  }
+  #elf-level strong {
+    display: block;
+    width: fit-content;
+    margin: 0 auto 0.15em;
   }
 }
 
