@@ -311,7 +311,7 @@ body::after {
   background: #ffdf93;
   color: #4a240e;
 }
-:is(#elf-level, #snow-levels) small {
+#elf-level small {
   display: block;
   margin-top: 0.4em;
   font-weight: normal;

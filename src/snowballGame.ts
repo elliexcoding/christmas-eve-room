@@ -97,10 +97,6 @@ export function snowballGame(
   }
   for (const difficulty of Object.keys(levels) as Difficulty[]) {
     const button = document.querySelector<HTMLButtonElement>('#snow-' + difficulty)!
-    const { startingSpots, releaseAt } = levels[difficulty]
-    const count = startingSpots.length
-    const targets = count === 1 ? '1 elf' : count + ' elves'
-    button.querySelector('small')!.textContent = targets + ' · ' + releaseAt / 1000 + ' seconds'
     button.onclick = () => playRound(difficulty)
   }
   play.onclick = () => {
