@@ -149,9 +149,9 @@ function armchair(root: T.Group) {
   box(p, velvet, [1.95, 1.63, 0.52], [0, 1.24, -0.64], 0.25).rotation.x = -0.12
   for (const s of [-1, 1]) {
     box(p, velvet, [0.39, 0.76, 1.62], [s * 0.927, 0.857, 0.042], 0.18)
-    box(p, piping, [0.4, 0.37, 1.69], [s * 0.927, 1.129, 0.056], 0.171)
+    const roll = box(p, piping, [0.4, 0.37, 1.69], [s * 0.927, 1.129, 0.056], 0.171)
+    ball(roll, brass, 0.025, [0, 0, 1.69 / 2])
     box(p, velvet, [0.388, 0.89, 0.76], [s * 0.882, 1.52, -0.443], 0.19).rotation.x = -0.18
-    for (let i = 0; i < 6; i++) ball(p, brass, 0.025, [s * 0.93, 0.476 + 0.136 * i, 0.899])
     for (let i = 0; i < 3; i++) ball(p, '#661624', 0.038, [s * (i + 0.5) * 0.233, 1.739, -0.424])
   }
   const cushion = group(p, [0.21, 1.26, -0.056])
