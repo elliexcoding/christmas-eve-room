@@ -5,12 +5,12 @@ import {
   elfScale,
   extremeRounds,
   hidingPlaces,
+  hintDelaySeconds,
   type Decoy,
   type Difficulty,
   type HidingPlace,
 } from './hidingPlaces'
 
-const hintDelaySeconds = { easy: 0, hard: 15, extreme: 30 }
 const hideAgainDelaySeconds = 2
 const styles = ['ribbon', 'right', 'left'] as const
 
@@ -196,8 +196,8 @@ export function elfGame(scene: T.Scene, redraw: () => void, space: T.Group) {
     cover.onfinish = () => {
       if (wipe !== cover) return
       round++
-      if (difficulty === 'extreme') {
-        const extreme = nextExtreme(finds, space.visible)
+      if (difficulty === 'extreme' || difficulty === 'legendary') {
+        const extreme = nextExtreme(finds, space.visible, difficulty)
         position(extreme.elf, extreme)
         prompt = extreme.golden ? 'Golden Elf! Find the gold bell.' : 'Find the elf with the gold bell!'
       } else {
@@ -232,7 +232,7 @@ export function elfGame(scene: T.Scene, redraw: () => void, space: T.Group) {
 
   start.onclick = () => level.showModal()
   document.querySelector<HTMLButtonElement>('#elf-back')!.onclick = () => level.close()
-  for (const mode of ['easy', 'hard', 'extreme'] as const) {
+  for (const mode of Object.keys(hintDelaySeconds) as Difficulty[]) {
     document.querySelector<HTMLButtonElement>(`#elf-${mode}`)!.onclick = () => {
       difficulty = mode
       level.close()
@@ -260,7 +260,7 @@ export function elfGame(scene: T.Scene, redraw: () => void, space: T.Group) {
   target.onclick = () => {
     phase = 'found'
     window.clearTimeout(feedbackTimer)
-    if (difficulty === 'extreme') finds++
+    if (difficulty === 'extreme' || difficulty === 'legendary') finds++
     for (const button of decoyButtons) button.disabled = true
     redraw()
     target.classList.add('marked')
