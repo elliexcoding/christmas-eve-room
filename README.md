@@ -84,6 +84,10 @@ Select the elf or the green label below the fireplace. Choose a level.
 - **Legendary — Christmas Chameleon** adds patches of face paint and a patterned hat and coat to match the hiding place.
   Look for his eyes and smile between the paint strokes. Hints still unlock 30 seconds after the wrapping paper clears.
 
+While the wrapping paper covers the room, 3–5 decorations move in Extreme and 6–8 move in Legendary.
+The rocking horse and storybook can swap sides. Teddy can move to the footstool.
+The decorations stay still while you search. Ending the game restores the original room.
+
 In Extreme and Legendary, look for the pointed ears and the **gold bell**.
 Three different characters try to trick you each round.
 You might see an impostor elf with round ears, a snowman, a reindeer, a gingerbread man or mini Santa.
@@ -99,6 +103,8 @@ Use Tab and Enter to play with a keyboard. There is no time limit or score.
 
 [Hiding places](src/hidingPlaces.ts) specify the eye positions for each level, the tilt and the clue.
 Easy and Hard each have 14 places. Extreme and Legendary share 30 places. The elf uses all 30 before he repeats one.
+[Room layouts](src/shuffle.ts) specify which decorations move from their original positions.
+Give a hiding place an `anchor` to make it follow a decoration. Keep the decoration separate from fixed meshes when calling `batch()`.
 After a scenery or camera change, check every place in portrait and landscape in both themes.
 Check that the face and bell are visible and that you can select each character separately.
 Run `node --test tests/*.test.*` with Node.js 24 to check the game, flights and decoration animations.

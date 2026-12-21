@@ -179,7 +179,7 @@ export function stockings(root: T.Group) {
   sock.quadraticCurveTo(0.26, -0.93, 0.21, -0.69)
   sock.lineTo(0.19, 0)
   sock.closePath()
-  for (const [i, x] of [-1.18, 0, 1.18].entries()) {
+  return [-1.18, 0, 1.18].map((x, i) => {
     const p = group(root, [x, 2.78, 0.55])
     p.rotation.z = [-0.14, 0.05, -0.09][i]
     const wool = '#fff1cc'
@@ -218,7 +218,8 @@ export function stockings(root: T.Group) {
       for (const s of [-1, 1])
         box(spoke, wool, [0.018, 0.056, 0.017], [s * 0.019, 0.094, 0.001], 0.005).rotation.z = -s * 0.78
     }
-  }
+    return p
+  })
 }
 export function candles(p: T.Group, x: number, y: number, z: number) {
   const wicks = [

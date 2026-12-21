@@ -20,6 +20,7 @@ import {
   type Point,
 } from './model'
 import { light, star } from './festive'
+import type { RoomShuffle } from './shuffle'
 import { pulse, type Toy } from './toys'
 
 // Each skirt curves down into a ring of overlapping branch tips.
@@ -95,7 +96,7 @@ function gift(p: T.Group, mat: Finish, ribbon: Finish, at: Point, w: number, h: 
   return { base, parcel: b, bow }
 }
 
-function presents(p: T.Group, ivory: Finish): Toy {
+function presents(p: T.Group, ivory: Finish, shuffle: RoomShuffle): Toy {
   const red = wrapping('#9e1824', '#ffbe72')
   const paper = wrapping('#f6d298', '#a54825')
   const stack = gift(p, '#1e6556', gold, [0.61, 0, 1.33], 1.12, 0.72, -0.29)
@@ -109,6 +110,7 @@ function presents(p: T.Group, ivory: Finish): Toy {
     gift(p, '#bd162c', gold, [1.13, 0.023, 2.05], 0.92, 0.51, -0.1),
     gift(p, paper, ruby, [1.39, 0, 0.93], 0.7, 0.99, 0.29),
   ]
+  shuffle.swap('creamGift', gifts[1].base, 'redGift', gifts[3].base)
   return {
     base: group(p, [0.23, -0.31, 1.6]),
     label: 'Make the presents jump',
@@ -147,9 +149,11 @@ function cane(p: T.Group, at: Point, angle: number) {
     band.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), v)
   }
 }
-export function tree(root: T.Group, space: T.Group, toys: Toy[]) {
+export function tree(root: T.Group, space: T.Group, toys: Toy[], shuffle: RoomShuffle) {
   const p = group(root, [-3.94, 0, 0.19])
   const planets = group(space, p.position.toArray())
+  const ornaments = group(root, p.position.toArray())
+  const pair: T.Group[] = []
   const colours = ['#67e9ff', '#ec9dff', '#8f98ff', '#64ffcb'].map(
     (color) => new T.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.3 }),
   )
@@ -187,7 +191,16 @@ export function tree(root: T.Group, space: T.Group, toys: Toy[]) {
         continue
       }
       const size = 0.095 + rnd() * 0.06
-      ball(p, [ruby, gold, ivory, ruby, gold][(j + i * 2) % 5], size, at)
+      const finish = [ruby, gold, ivory, ruby, gold][(j + i * 2) % 5]
+      // These two branches have no planet overlay in the space theme.
+      if (j === 2 && (i === 1 || i === 3)) {
+        const bauble = group(ornaments, at)
+        ball(bauble, finish, size, [0, 0, 0])
+        cylinder(bauble, brass, 0.034, 0.04, 0.05, [0, size, 0], 10)
+        pair.push(bauble)
+        continue
+      }
+      ball(p, finish, size, at)
       if ((j + i) % 2 === 0) {
         const planet = group(planets, at)
         planet.rotation.z = i % 2 ? 0.38 : -0.39
@@ -203,7 +216,8 @@ export function tree(root: T.Group, space: T.Group, toys: Toy[]) {
   place(p, new T.PointLight(0xffba51, 1.76, 2.75), [0, 4.92, 0.48])
   batch(p)
   batch(planets)
-  toys.push(presents(p, ivory))
+  shuffle.swap('gold', pair[0], 'ruby', pair[1])
+  toys.push(presents(p, ivory, shuffle))
 
   // Keep each bulb lit and vary only its surrounding glow.
   return (t: number) => {

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import type { RoomShuffle } from './shuffle'
 import { createElf } from './elf'
 import {
   decoyReplies,
@@ -53,7 +54,7 @@ function animateWrap(
   return left.animate(sheet(-1), timing)
 }
 
-export function elfGame(scene: T.Scene, redraw: () => void, space: T.Group) {
+export function elfGame(scene: T.Scene, redraw: () => void, space: T.Group, shuffle: RoomShuffle) {
   const menu = document.querySelector<HTMLElement>('#menu-overlay')!
   const wrap = document.querySelector<HTMLElement>('#gift-wrap')!
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
@@ -197,7 +198,8 @@ export function elfGame(scene: T.Scene, redraw: () => void, space: T.Group) {
       if (wipe !== cover) return
       round++
       if (difficulty === 'extreme' || difficulty === 'legendary') {
-        const extreme = nextExtreme(finds, space.visible, difficulty)
+        shuffle.next(difficulty)
+        const extreme = nextExtreme(finds, space.visible, difficulty, shuffle.eyes)
         position(extreme.elf, extreme)
         prompt = extreme.golden ? 'Golden Elf! Find the gold bell.' : 'Find the elf with the gold bell!'
       } else {
@@ -226,6 +228,7 @@ export function elfGame(scene: T.Scene, redraw: () => void, space: T.Group) {
     window.clearTimeout(hideAgainTimer)
     window.clearTimeout(feedbackTimer)
     finds = 0
+    shuffle.apply([])
     position(home)
     start.focus({ preventScroll: true })
   }
