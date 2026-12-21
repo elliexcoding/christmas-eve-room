@@ -1,5 +1,7 @@
 import * as T from 'three'
-import { box, gold, group, mesh, pi, ruby, shadow, texture } from './model'
+import { ball, batch, box, glow, gold, group, lit, mesh, pi, ruby, shadow, texture } from './model'
+import { star } from './festive'
+import { pulse, type Toy } from './toys'
 
 function illustration(right: boolean) {
   return texture(384, 480, (c) => {
@@ -75,7 +77,57 @@ function illustration(right: boolean) {
   })
 }
 
-export function storybook(root: T.Group) {
+function popUp(book: T.Group) {
+  const cottage = group(book, [-0.38, 0.21, 0.2])
+  const tree = group(book, [0.38, 0.21, 0.2])
+  const snow = lit('#fff3d4')
+  const red = lit('#c62a36')
+  box(cottage, red, [0.48, 0.31, 0.02], [0, 0.155, 0])
+  box(cottage, red, [0.08, 0.19, 0.02], [0.16, 0.39, -0.01])
+  box(cottage, snow, [0.1, 0.03, 0.025], [0.16, 0.49, -0.01])
+  box(cottage, lit('#602b29'), [0.1, 0.18, 0.01], [0, 0.09, 0.014])
+  const roof = new T.Shape()
+  roof.moveTo(-0.32, 0.29)
+  roof.lineTo(0, 0.54)
+  roof.lineTo(0.32, 0.29)
+  mesh(cottage, new T.ShapeGeometry(roof), snow, [0, 0, 0.012])
+  for (const x of [-0.15, 0.15]) {
+    box(cottage, lit('#ffea75'), [0.099, 0.11, 0.01], [x, 0.163, 0.014])
+    glow(cottage, [x, 0.163, 0.03], 0.38, '#ffb32e', 0.8)
+  }
+  batch(cottage)
+
+  box(tree, lit('#783c25'), [0.073, 0.16, 0.02], [0, 0.08, 0])
+  for (let i = 0; i < 3; i++) {
+    const w = 0.29 - i * 0.054
+    const tier = new T.Shape()
+    tier.moveTo(-w, 0)
+    tier.lineTo(0, 0.29)
+    tier.lineTo(w, 0)
+    const colour = lit(i % 2 ? '#138060' : '#07594c')
+    mesh(tree, new T.ShapeGeometry(tier), colour, [0, 0.09 + i * 0.13, 0.012 + i * 0.005])
+    for (const side of [-1, 1])
+      ball(tree, side === 1 ? red : lit('#ffca49'), 0.031, [side * w * 0.54, 0.14 + i * 0.13, 0.03])
+  }
+  batch(tree)
+  const topper = star(tree, [0, 0.637, 0.04])
+  cottage.visible = tree.visible = false
+
+  function unfold(card: T.Group, t: number) {
+    const open = T.MathUtils.smoothstep(t, 0, 0.23) * (1 - T.MathUtils.smoothstep(t, 0.65, 0.88))
+    card.visible = open > 0
+    card.rotation.x = (open - 1) * pi / 2
+    card.scale.y = T.MathUtils.smoothstep(open, 0, 0.3)
+  }
+  return (t: number) => {
+    unfold(cottage, t)
+    unfold(tree, t - 0.12)
+    topper.scale.setScalar(0.23 + 0.13 * pulse(t, 0.35, 0.4))
+    topper.rotation.z = 2 * pi * T.MathUtils.smoothstep(t, 0.35, 0.75)
+  }
+}
+
+export function storybook(root: T.Group): Toy {
   const book = group(root, [-1.65, 0.025, 3.65])
   book.rotation.y = -0.24
   shadow(book, [0, 0.001, 0], 2.63, 1.84)
@@ -98,4 +150,11 @@ export function storybook(root: T.Group) {
     mesh(book, paper, page, [side * 0.38, 0.158, 0]).rotation.x = -pi / 2
   }
   box(book, '#097355', [0.084, 0.014, 0.27], [0, 0.138, 0.58]).rotation.x = 0.32
+  batch(book)
+  return {
+    base: group(book, [0, -0.21, 0.08]),
+    label: 'Open the pop-up storybook',
+    width: 1.94, height: 0.7, duration: 3.6,
+    pose: popUp(book),
+  }
 }

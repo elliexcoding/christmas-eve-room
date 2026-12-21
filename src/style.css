@@ -70,6 +70,27 @@ body::after {
   }
 }
 
+#menu-overlay .toy {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 25%;
+  background: transparent;
+  touch-action: manipulation;
+}
+
+/* The train and storybook sit directly above one another on narrow screens. */
+#menu-overlay .toy.wide {
+  min-height: 24px;
+}
+
+#elf-start {
+  z-index: 1;
+}
+
 #elf-start span {
   display: flex;
   align-items: center;
@@ -113,7 +134,7 @@ body::after {
 }
 #elf-start span {
   position: absolute;
-  top: min(87%, calc(42% + 50dvh - 38px - var(--offset)));
+  top: min(calc(42% + var(--size) * var(--clearance, 0.88)), calc(42% + 50dvh - 38px - var(--offset)));
   left: 50%;
   transform: translateX(-50%);
   font: bold clamp(15px, calc(var(--size) * 0.16), 48px) Georgia, serif;
@@ -124,6 +145,12 @@ body::after {
     inset 0 0 0 0.12em #edbb67,
     0 0.13em 0 #452712,
     0 0.22em 0.45em #18080888;
+}
+/* On smaller screens the label is wider than the gap between the toys. */
+@media (max-width: 1100px), (max-height: 650px) {
+  #elf-start span {
+    --clearance: 1.48;
+  }
 }
 #menu-overlay button.elf-figure {
   cursor: inherit;

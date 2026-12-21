@@ -1,5 +1,6 @@
 import * as T from 'three'
-import { ball, box, cylinder, gold, group, line, mesh, pi, relief, ruby, shadow, type Point } from './model'
+import { ball, batch, box, cylinder, gold, group, line, mesh, pi, relief, ruby, shadow, type Point } from './model'
+import type { Toy } from './toys'
 
 const wood = '#ffbf70'
 const mane = '#68331e'
@@ -7,7 +8,6 @@ const cream = '#fff1c5'
 const leather = '#562018'
 
 function rockers(horse: T.Group) {
-  shadow(horse, [0, 0.005, 0], 2.47, 1.21)
   const rail = new T.Shape()
   rail.moveTo(-0.96, 0.28)
   rail.quadraticCurveTo(0, -0.05, 0.96, 0.28)
@@ -63,10 +63,12 @@ function head(horse: T.Group) {
   ball(face, gold, 0.044, [0.11, 0.035, 0.3])
 }
 
-export function rockingHorse(root: T.Group) {
-  const horse = group(root, [1.5, 0.021, 3.36])
-  horse.rotation.y = 0.24
-  horse.scale.setScalar(0.87)
+export function rockingHorse(root: T.Group): Toy {
+  const base = group(root, [1.5, 0.021, 3.36])
+  base.rotation.y = 0.24
+  base.scale.setScalar(0.87)
+  shadow(base, [0, 0.005, 0], 2.47, 1.21)
+  const horse = group(base)
   rockers(horse)
   head(horse)
   ball(horse, wood, 0.29, [0, 0.729, 0], [1.97, 0.9, 0.92])
@@ -87,5 +89,17 @@ export function rockingHorse(root: T.Group) {
     box(horse, gold, [0.43, 0.022, 0.05], [0.043, 0.663, s * 0.256])
     box(horse, leather, [0.051, 0.26, 0.034], [0, 0.84, s * 0.286])
     mesh(horse, new T.TorusGeometry(0.063, 0.013, 7, 16), gold, [0, 0.69, s * 0.311])
+  }
+  batch(horse)
+  return {
+    base, label: 'Rock the horse', width: 2.15, height: 1.6, duration: 3.2,
+    pose(t) {
+      const angle = 0.24 * Math.sin(6 * pi * t) * (1 - t) ** 1.5
+      // Roll along the rails, using their radius of curvature at the centre.
+      const radius = 0.96 ** 2 / 0.33
+      horse.rotation.z = angle
+      horse.position.x = radius * (Math.sin(angle) - angle)
+      horse.position.y = radius * (1 - Math.cos(angle))
+    },
   }
 }

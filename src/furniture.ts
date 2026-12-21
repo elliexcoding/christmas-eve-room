@@ -16,8 +16,9 @@ import {
   texture,
 } from './model'
 import { candle, candlelight } from './festive'
+import { pulse, type Toy } from './toys'
 
-function bookcase(root: T.Group) {
+function bookcase(root: T.Group): Toy {
   const p = group(root, [-6.18, 0, -0.58])
   const walnut = '#65301f'
   const oak = '#a35b32'
@@ -36,20 +37,46 @@ function bookcase(root: T.Group) {
     box(p, walnut, [2.02, 0.17, 0.89], [0, y, 0], 0.026)
     box(p, oak, [2.08, 0.053, 0.93], [0, y + 0.067, 0], 0.015)
   }
-  const rand = randomSource(25)
-  const covers = ['#286256', '#883433', '#b47c3f', '#344357', '#633045', '#456658']
-  for (const y of [1.04, 1.63, 2.22]) {
+  const shelves = [1.04, 1.63, 2.22]
+  for (const y of shelves) {
     box(p, walnut, [1.65, 0.08, 0.77], [0, y, 0], 0.01)
     box(p, oak, [1.64, 0.024, 0.04], [0, y + 0.02, 0.38])
+  }
+  batch(p)
+
+  // Each shelf starts two books later, so the wave travels diagonally.
+  const diagonals = Array.from({ length: 13 }, () => ({
+    books: group(p),
+    trim: new T.MeshStandardMaterial({ color: '#dca965', emissive: '#ffb531', emissiveIntensity: 0 }),
+  }))
+  const rand = randomSource(25)
+  const covers = ['#286256', '#883433', '#b47c3f', '#344357', '#633045', '#456658']
+  for (const [row, y] of shelves.entries()) {
     for (let i = 0; i < 9; i++) {
       const h = 0.35 + rand() * 0.15
-      const book = group(p, [-0.71 + i * 0.168, y + 0.04, 0.09 + 0.018 * Math.sin(i * 4)])
+      const { books, trim } = diagonals[i + row * 2]
+      const book = group(books, [-0.71 + i * 0.168, y + 0.04, 0.09 + 0.018 * Math.sin(i * 4)])
       if (i === 8) book.rotation.z = -0.15
       const cover = covers[Math.floor(rand() * covers.length)]
       box(book, cover, [0.163, h, 0.42], [0, h / 2, 0], 0.014)
       for (const band of [0.055, h - 0.08])
-        box(book, '#dca965', [0.14, 0.014, 0.012], [0, band, 0.211])
+        box(book, trim, [0.14, 0.014, 0.012], [0, band, 0.211])
     }
+  }
+  for (const { books } of diagonals) batch(books)
+  return {
+    base: group(p, [0, 1.05, 0.31]),
+    label: 'Make the books dance',
+    width: 1.68, height: 1.72, duration: 3.2,
+    pose(t) {
+      diagonals.forEach(({ books, trim }, i) => {
+        const delay = i * 0.022
+        const wave = pulse(t, delay, 0.23) + 0.75 * pulse(t, 0.77 - delay, 0.23)
+        books.position.z = 0.34 * wave
+        books.position.y = 0.018 * wave
+        trim.emissiveIntensity = 2.4 * wave
+      })
+    },
   }
 }
 
@@ -190,12 +217,12 @@ function table(root: T.Group) {
   const lamp = place(p, new T.PointLight(0xffad54, 0.95, 2.25), [-0.237, 1.52, -0.069])
   return { wicks: [wick], lamp }
 }
-export function furniture(root: T.Group) {
-  bookcase(root)
+export function furniture(root: T.Group, toys: Toy[]) {
   readingLamp(root)
   footstool(root)
   armchair(root)
   const light = table(root)
   batch(root)
+  toys.push(bookcase(root))
   return candlelight(light)
 }

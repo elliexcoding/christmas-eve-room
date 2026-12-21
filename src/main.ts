@@ -7,6 +7,7 @@ import { christmasTheme } from './theme'
 import { hearth } from './hearth'
 import { tree } from './tree'
 import { decorations } from './decorations'
+import { toyButtons, type Toy } from './toys'
 import { elfGame } from './elfGame'
 
 const canvas = document.querySelector<HTMLCanvasElement>('#scene')!
@@ -43,16 +44,19 @@ key.shadow.radius = 4
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 const windowLight = place(scene, new T.PointLight(0x87c4ff, 12, 7), [4.3, 3.1, -0.6])
 const updates: Update[] = []
-const theme = christmasTheme(scene, canvas, windowLight, motion, () => {
+const camera = new T.PerspectiveCamera(34, 1, 0.1, 100)
+function redrawShadows() {
   renderer.shadowMap.needsUpdate = true
   if (motion.matches) scheduleFrame()
-})
+}
+const theme = christmasTheme(scene, canvas, windowLight, motion, redrawShadows)
+const toys: Toy[] = []
 const builders: Record<string, (root: T.Group) => Update | void> = {
   room: (root) => room(root, theme.wall),
   hearth,
-  tree: (root) => tree(root, theme.space),
-  furniture,
-  decorations,
+  tree: (root) => tree(root, theme.space, toys),
+  furniture: (root) => furniture(root, toys),
+  decorations: (root) => decorations(root, toys),
 }
 for (const [name, build] of Object.entries(builders)) {
   const root = group(scene)
@@ -60,7 +64,7 @@ for (const [name, build] of Object.entries(builders)) {
   const update = build(root)
   if (update) updates.push(update)
 }
-const camera = new T.PerspectiveCamera(34, 1, 0.1, 100)
+updates.push(toyButtons(toys, camera, motion, redrawShadows))
 const pointer = new T.Vector2()
 const offset = new T.Vector2()
 function resize() {

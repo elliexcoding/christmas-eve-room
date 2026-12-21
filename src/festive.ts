@@ -23,6 +23,34 @@ export function light(p: T.Group, at: Point, r = 0.036) {
   ball(p, bulb, r, at)
   return glow(p, [at[0], at[1], at[2] + r], r * 14, '#ff9d2d', 0.79)
 }
+
+export function star(p: T.Group, at: Point) {
+  const r = 0.393
+  const b = group(p, at)
+  const points: number[] = []
+  for (let i = 0; i < 10; i++) {
+    const a = pi / 2 + (i * pi) / 5,
+      d = i % 2 ? r * 0.44 : r
+    points.push(Math.cos(a) * d, Math.sin(a) * d, 0)
+  }
+
+  for (let i = 0; i < 10; i++) {
+    const face = new T.BufferGeometry()
+    const j = (i + 1) % 10
+    face.setAttribute(
+      'position',
+      new T.Float32BufferAttribute(
+        [0, 0, 0.14, ...points.slice(i * 3, i * 3 + 3), ...points.slice(j * 3, j * 3 + 3)],
+        3,
+      ),
+    )
+    face.computeVertexNormals()
+    mesh(b, face, lit(i % 2 ? '#fff4aa' : '#ffb62b'), [0, 0, 0])
+  }
+  glow(b, [0, 0, 0.16], 1.83, '#ff9f29', 0.72)
+  return b
+}
+
 export function candle(p: T.Group, x: number, y: number, z: number, h: number, r = 0.105) {
   const b = group(p, [x, y, z])
   cylinder(b, brass, r * 1.44, r * 1.3, 0.056, [0, 0.028, 0])

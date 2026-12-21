@@ -5,7 +5,6 @@ import {
   box,
   brass,
   cylinder,
-  glow,
   gold,
   group,
   line,
@@ -20,32 +19,9 @@ import {
   type Finish,
   type Point,
 } from './model'
-import { light } from './festive'
+import { light, star } from './festive'
+import { pulse, type Toy } from './toys'
 
-function star(p: T.Group, at: Point, r: number) {
-  const b = group(p, at)
-  const points: number[] = []
-  for (let i = 0; i < 10; i++) {
-    const a = pi / 2 + (i * pi) / 5,
-      d = i % 2 ? r * 0.44 : r
-    points.push(Math.cos(a) * d, Math.sin(a) * d, 0)
-  }
-
-  for (let i = 0; i < 10; i++) {
-    const face = new T.BufferGeometry()
-    const j = (i + 1) % 10
-    face.setAttribute(
-      'position',
-      new T.Float32BufferAttribute(
-        [0, 0, 0.14, ...points.slice(i * 3, i * 3 + 3), ...points.slice(j * 3, j * 3 + 3)],
-        3,
-      ),
-    )
-    face.computeVertexNormals()
-    mesh(b, face, lit(i % 2 ? '#fff4aa' : '#ffb62b'), [0, 0, 0])
-  }
-  glow(b, [0, 0, 0.16], 1.83, '#ff9f29', 0.72)
-}
 // Each skirt curves down into a ring of overlapping branch tips.
 function branches(p: T.Group, y: number, r: number, h: number, index: number) {
   const geo = new T.CylinderGeometry(0.045, r, h, 96, 12, true)
@@ -94,24 +70,63 @@ function wrapping(bg: string, fg: string) {
   return new T.MeshStandardMaterial({ map })
 }
 function gift(p: T.Group, mat: Finish, ribbon: Finish, at: Point, w: number, h: number, angle: number) {
-  const b = group(p, at)
-  b.rotation.y = angle
+  const base = group(p, at)
+  base.rotation.y = angle
   const d = w * 0.82
-  shadow(b, [0, 0.012, 0], w * 1.9, d * 1.92)
+  shadow(base, [0, 0.012, 0], w * 1.9, d * 1.92)
+  const b = group(base)
   box(b, mat, [w, h, d], [0, h / 2, 0], 0.026)
   box(b, mat, [w + 0.04, 0.125, d + 0.04], [0, h - 0.045, 0], 0.014)
   box(b, ribbon, [0.135, h + 0.035, d + 0.052], [0, h / 2 + 0.008, 0], 0.009)
   box(b, ribbon, [w + 0.052, h + 0.044, 0.131], [0, h / 2 + 0.009, 0], 0.009)
+  batch(b)
+  const bow = group(b, [0, h + 0.06, 0])
   for (const s of [-1, 1]) {
-    line(b, ribbon, 0.037, [
-      [0, h + 0.06, 0],
-      [s * 0.19, h + 0.24, 0.03],
-      [s * 0.29, h + 0.145, 0],
-      [s * 0.195, h + 0.082, 0],
-      [0, h + 0.06, 0],
+    line(bow, ribbon, 0.037, [
+      [0, 0, 0],
+      [s * 0.19, 0.18, 0.03],
+      [s * 0.29, 0.085, 0],
+      [s * 0.195, 0.022, 0],
+      [0, 0, 0],
     ])
   }
-  ball(b, ribbon, 0.078, [0, h + 0.088, 0])
+  ball(bow, ribbon, 0.078, [0, 0.028, 0])
+  batch(bow)
+  return { base, parcel: b, bow }
+}
+
+function presents(p: T.Group, ivory: Finish): Toy {
+  const red = wrapping('#9e1824', '#ffbe72')
+  const paper = wrapping('#f6d298', '#a54825')
+  const stack = gift(p, '#1e6556', gold, [0.61, 0, 1.33], 1.12, 0.72, -0.29)
+  const top = gift(p, '#c3262e', ivory, [0.55, 0.74, 1.33], 0.59, 0.39, 0.16)
+  // Keep the small parcel on the green box as the pair jumps.
+  stack.parcel.attach(top.base)
+  const gifts = [
+    gift(p, red, gold, [-0.79, 0, 1.07], 1.16, 0.92, 0.22),
+    gift(p, paper, ruby, [-0.21, 0, 1.95], 0.81, 0.66, 0.19),
+    stack,
+    gift(p, '#bd162c', gold, [1.13, 0.023, 2.05], 0.92, 0.51, -0.1),
+    gift(p, paper, ruby, [1.39, 0, 0.93], 0.7, 0.99, 0.29),
+  ]
+  return {
+    base: group(p, [0.23, -0.31, 1.6]),
+    label: 'Make the presents jump',
+    width: 3.5, height: 1.76, duration: 2.6,
+    pose(t) {
+      gifts.forEach(({ parcel, bow }, i) => {
+        const time = t - i * 0.115
+        const jump = T.MathUtils.clamp((time - 0.07) / 0.28, 0, 1)
+        const lift = 4 * jump * (1 - jump)
+        const squash = pulse(time, 0, 0.1) + pulse(time, 0.32, 0.11)
+        parcel.position.y = 0.33 * lift
+        parcel.rotation.z = 0.15 * lift * (i % 2 ? -1 : 1)
+        parcel.scale.y = 1 - 0.12 * squash
+        bow.rotation.y = 0.8 * Math.sin(10 * pi * time) * pulse(time, 0, 0.54)
+      })
+      top.bow.rotation.y = stack.bow.rotation.y
+    },
+  }
 }
 function cane(p: T.Group, at: Point, angle: number) {
   const b = group(p, at)
@@ -132,7 +147,7 @@ function cane(p: T.Group, at: Point, angle: number) {
     band.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), v)
   }
 }
-export function tree(root: T.Group, space: T.Group) {
+export function tree(root: T.Group, space: T.Group, toys: Toy[]) {
   const p = group(root, [-3.94, 0, 0.19])
   const planets = group(space, p.position.toArray())
   const colours = ['#67e9ff', '#ec9dff', '#8f98ff', '#64ffcb'].map(
@@ -183,19 +198,12 @@ export function tree(root: T.Group, space: T.Group) {
       cylinder(p, brass, 0.034, 0.04, 0.05, [at[0], at[1] + size, at[2]], 10)
     }
   }
-  star(p, [0, 5.01, 0], 0.393)
+  star(p, [0, 5.01, 0])
   place(p, new T.PointLight(0xffab43, 3.55, 4.4), [0.29, 2.02, 1.82])
   place(p, new T.PointLight(0xffba51, 1.76, 2.75), [0, 4.92, 0.48])
-  const red = wrapping('#9e1824', '#ffbe72'),
-    paper = wrapping('#f6d298', '#a54825')
-  gift(p, red, gold, [-0.79, 0, 1.07], 1.16, 0.92, 0.22)
-  gift(p, '#1e6556', gold, [0.61, 0, 1.33], 1.12, 0.72, -0.29)
-  gift(p, paper, ruby, [1.39, 0, 0.93], 0.7, 0.99, 0.29)
-  gift(p, '#bd162c', gold, [1.13, 0.023, 2.05], 0.92, 0.51, -0.1)
-  gift(p, paper, ruby, [-0.21, 0, 1.95], 0.81, 0.66, 0.19)
-  gift(p, '#c3262e', ivory, [0.55, 0.74, 1.33], 0.59, 0.39, 0.16)
   batch(p)
   batch(planets)
+  toys.push(presents(p, ivory))
 
   // Keep each bulb lit and vary only its surrounding glow.
   return (t: number) => {

@@ -21,6 +21,14 @@ The system setting for reduced motion stops the animation and camera movement.
 Run `pnpm run build` to check the types and build the site in `dist/`.
 Run `pnpm run preview` to serve that build locally.
 
+## Play with the decorations
+
+Select the rocking horse, nutcracker, train, gingerbread house or teddy bear. You can also use Tab and Enter.
+Select a present to make the parcels jump in turn. Select the books on the shelves to start a golden wave.
+Select the open storybook to see a paper cottage and Christmas tree unfold from the pages.
+Each decoration moves once and returns to rest. You can play with several at the same time.
+The decorations stay still during flights, during the elf game and when reduced motion is on.
+
 ## Switch the room theme
 
 Select the framed planet above the snowboard to visit **Christmas in space**.
@@ -45,6 +53,7 @@ Add models to that group and optionally return an update function that receives 
 - [hearth.ts](src/hearth.ts) builds the fireplace, stockings and wreath, and animates the flames, sparks and lighting.
 - [tree.ts](src/tree.ts) builds the tree and presents.
 - [decorations.ts](src/decorations.ts) adds the toys, open storybook and snowboard.
+- [toys.ts](src/toys.ts) positions the buttons over the toys and controls when each animation starts and stops.
 - [furniture.ts](src/furniture.ts) builds the armchair and table.
 - [festive.ts](src/festive.ts) and [model.ts](src/model.ts) provide reusable decorations, shapes and materials.
 
@@ -90,4 +99,4 @@ Use Tab and Enter to play with a keyboard. There is no time limit or score.
 Easy and Hard each have 14 places. Extreme uses all 30 places before it repeats one.
 After a scenery or camera change, check every place in portrait and landscape in both themes.
 Check that the face and bell are visible and that you can select each character separately.
-Run `node --test tests/*.test.*` with Node.js 24 to check the game and the flight timings.
+Run `node --test tests/*.test.*` with Node.js 24 to check the game, flights and decoration animations.
