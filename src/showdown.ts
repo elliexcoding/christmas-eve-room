@@ -1,7 +1,7 @@
 // All times are milliseconds of active play. Pausing stops this clock.
 export const levels = {
   easy: { startingSpots: [1], releaseAt: 4000 },
-  intermediate: { startingSpots: [1, 4], releaseAt: 3000 },
+  intermediate: { startingSpots: [1, 4], releaseAt: 2500 },
 } as const
 export type Difficulty = keyof typeof levels
 export const roundTime = 60_000

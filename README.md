@@ -70,7 +70,7 @@ Reduced motion skips the journey and stops the falling snow.
 Choose a level. The 60-second clock starts when the characters are in position.
 
 - **Easy** has one elf who throws after four seconds.
-- **Intermediate** has two elves who throw after three seconds. Hit both in either order to stop the attack.
+- **Intermediate** has two elves who throw after 2.5 seconds. Hit both in either order to stop the attack.
   The first hit leaves the other elf active. The deadline stays the same.
 
 Click or tap an elf to throw a snowball. You can also select a snowbank with the arrow keys and press Enter.

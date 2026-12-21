@@ -5,6 +5,7 @@ import {
 } from '../src/showdown.ts'
 
 const releaseAt = 4000 // Easy mode
+const intermediateReleaseAt = 2500
 
 test('each snowbank has a distinct target in landscape and portrait', () => {
   for (const [width, height] of [[1200, 700], [360, 780]]) {
@@ -254,10 +255,10 @@ test('both characters change banks while hidden and stay there throughout the ri
   assert.equal(game.score, 20)
 })
 
-test('Intermediate gives three seconds before the elves throw and one second to duck', () => {
+test('Intermediate gives 2.5 seconds before the elves throw and one second to duck', () => {
   for (const ducking of [true, false]) {
     const game = new Showdown('none', 'intermediate')
-    game.advance(2999)
+    game.advance(intermediateReleaseAt - 1)
     assert.equal(game.incoming, false)
     game.advance(1)
     assert.equal(game.incoming, true)
@@ -313,7 +314,7 @@ test('Intermediate moves all three characters under cover and keeps Santa off bo
 
 test('a late first hit still leaves the other elf free to throw on the same frame', () => {
   const game = new Showdown('none', 'intermediate')
-  game.advance(3000 - flightTime - 1)
+  game.advance(intermediateReleaseAt - flightTime - 1)
   game.throwAt(500, 400, 1000, 1000)
   game.advance(flightTime + incomingTime + 1)
   assert.equal(game.score, 10)
@@ -324,7 +325,7 @@ test('the first hit never extends the Intermediate deadline for the second snowb
   for (const early of [0, 1]) {
     const game = new Showdown('none', 'intermediate')
     aimAt(game, 4)
-    game.advance(3000 - game.time - flightTime - early)
+    game.advance(intermediateReleaseAt - game.time - flightTime - early)
     game.throwAt(500, 400, 1000, 1000)
     game.advance(flightTime + 50)
     assert.equal(game.incoming, !early)
@@ -340,7 +341,7 @@ test('hitting Santa after one elf keeps the points and cancels the remaining att
   assert.equal(game.lives, 4)
   assert.equal(game.score, 10)
   game.advance(hideTime + riseTime)
-  game.advance(3000 - 1)
+  game.advance(intermediateReleaseAt - 1)
   assert.equal(game.incoming, false)
   assert.equal(game.lives, 4)
   assert.equal(game.score, 10)
