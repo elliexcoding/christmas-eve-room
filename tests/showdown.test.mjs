@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  Showdown, flightTime, hideTime, incomingTime, releaseAt, riseTime, roundTime, target, spots, onTarget, welcomeDip,
+  Showdown, flightTime, hideTime, incomingTime, riseTime, roundTime, target, spots, onTarget, welcomeDip,
 } from '../src/showdown.ts'
+
+const releaseAt = 4000 // Easy mode
 
 test('each snowbank has a distinct target in landscape and portrait', () => {
   for (const [width, height] of [[1200, 700], [360, 780]]) {
@@ -27,7 +29,7 @@ test('a miss takes time to reload and a hit scores once on arrival', () => {
   game.advance(1)
   assert.equal(game.score, 10)
   game.advance(900)
-  assert.notEqual(game.spot, 1)
+  assert.notEqual(game.elves[0].spot, 1)
   assert.equal(game.score, 10)
   assert.equal(game.lives, 5)
 })
@@ -85,7 +87,7 @@ test('a shot still in flight at the end of a round earns no points', () => {
   }
   game.ducking = false
   game.advance(roundTime - game.time - flightTime + 1)
-  const { x, y } = target(game.spot, 500, 600)
+  const { x, y } = target(game.elves[0].spot, 500, 600)
   game.throwAt(x, y, 500, 600)
   assert.ok(game.shot)
   game.advance(flightTime)
@@ -168,7 +170,8 @@ test('a miss near Santa and a snowball arriving after he hides cost nothing', ()
 test('Santa changes snowbanks, avoids both elf positions and can take the last heart', () => {
   const game = new Showdown()
   for (let lives = 5; lives > 0; lives--) {
-    const { spot, santaSpot } = game
+    const { santaSpot } = game
+    const { spot } = game.elves[0]
     assert.notEqual(spot, santaSpot)
     const { x, y } = target(santaSpot, 900, 600)
     game.throwAt(x, y, 900, 600)
@@ -192,7 +195,7 @@ test('Santa’s hat, mittens and sign count, but empty space and other banks are
       function throwAt(aimX, aimY) {
         const game = new Showdown()
         game.santaSpot = index
-        game.spot = (index + 1) % spots.length
+        game.elves[0].spot = (index + 1) % spots.length
         game.throwAt(aimX, aimY, width, height)
         game.advance(flightTime)
         return game.lives
@@ -232,9 +235,10 @@ test('both characters change banks while hidden and stay there throughout the ri
   game.throwAt(500, 400, 1000, 1000)
   game.advance(flightTime)
   game.advance(hideTime - 1)
-  assert.deepEqual([game.spot, game.santaSpot], [1, 3])
+  assert.deepEqual([game.elves[0].spot, game.santaSpot], [1, 3])
   game.advance(1)
-  const { spot, santaSpot } = game
+  const { santaSpot } = game
+  const { spot } = game.elves[0]
   assert.notEqual(spot, 1)
   assert.notEqual(santaSpot, 3)
   assert.equal(game.readyIn, riseTime)
@@ -243,9 +247,101 @@ test('both characters change banks while hidden and stay there throughout the ri
   game.throwAt(x, y, 1000, 1000)
   assert.equal(game.shot, undefined)
   game.advance(1)
-  assert.deepEqual([game.spot, game.santaSpot], [spot, santaSpot])
+  assert.deepEqual([game.elves[0].spot, game.santaSpot], [spot, santaSpot])
   assert.equal(game.age, 0)
   game.throwAt(x, y, 1000, 1000)
   game.advance(flightTime)
   assert.equal(game.score, 20)
+})
+
+test('Intermediate gives three seconds before the elves throw and one second to duck', () => {
+  for (const ducking of [true, false]) {
+    const game = new Showdown('none', 'intermediate')
+    game.advance(2999)
+    assert.equal(game.incoming, false)
+    game.advance(1)
+    assert.equal(game.incoming, true)
+    game.advance(999)
+    assert.equal(game.lives, 5)
+    game.ducking = ducking
+    game.advance(1)
+    assert.equal(game.lives, ducking ? 5 : 4)
+  }
+})
+
+function aimAt(game, spot) {
+  const { x, y } = target(spot, 375, 812)
+  game.throwAt(x, y, 375, 812)
+  game.advance(flightTime)
+}
+
+test('Intermediate awards ten points per elf in either order and ignores repeat hits', () => {
+  for (const [first, second] of [[1, 4], [4, 1]]) {
+    const game = new Showdown('none', 'intermediate')
+    aimAt(game, first)
+    assert.equal(game.score, 10)
+    assert.equal(game.result, undefined)
+    game.advance(300)
+    aimAt(game, first)
+    assert.equal(game.score, 10)
+    game.advance(300)
+    aimAt(game, second)
+    assert.equal(game.score, 20)
+    assert.equal(game.result, 'Hit! +10')
+  }
+})
+
+test('Intermediate moves all three characters under cover and keeps Santa off both previous targets', () => {
+  const game = new Showdown('none', 'intermediate')
+  for (let turn = 0; turn < 20; turn++) {
+    const before = game.elves.map(elf => elf.spot)
+    const santa = game.santaSpot
+    aimAt(game, before[0])
+    game.advance(300)
+    aimAt(game, before[1])
+    assert.equal(game.score, (turn + 1) * 20)
+    game.advance(hideTime - 1)
+    assert.deepEqual(game.elves.map(elf => elf.spot), before)
+    game.advance(1)
+    const after = game.elves.map(elf => elf.spot)
+    assert.equal(new Set([...after, game.santaSpot]).size, 3)
+    assert.ok(![...before, santa].includes(game.santaSpot))
+    assert.ok(after.every((spot, i) => spot !== before[i]))
+    game.advance(riseTime)
+  }
+})
+
+test('a late first hit still leaves the other elf free to throw on the same frame', () => {
+  const game = new Showdown('none', 'intermediate')
+  game.advance(3000 - flightTime - 1)
+  game.throwAt(500, 400, 1000, 1000)
+  game.advance(flightTime + incomingTime + 1)
+  assert.equal(game.score, 10)
+  assert.equal(game.lives, 4)
+})
+
+test('the first hit never extends the Intermediate deadline for the second snowball', () => {
+  for (const early of [0, 1]) {
+    const game = new Showdown('none', 'intermediate')
+    aimAt(game, 4)
+    game.advance(3000 - game.time - flightTime - early)
+    game.throwAt(500, 400, 1000, 1000)
+    game.advance(flightTime + 50)
+    assert.equal(game.incoming, !early)
+    assert.equal(game.score, early ? 20 : 10)
+  }
+})
+
+test('hitting Santa after one elf keeps the points and cancels the remaining attack', () => {
+  const game = new Showdown('none', 'intermediate')
+  aimAt(game, 4)
+  game.advance(300)
+  aimAt(game, game.santaSpot)
+  assert.equal(game.lives, 4)
+  assert.equal(game.score, 10)
+  game.advance(hideTime + riseTime)
+  game.advance(3000 - 1)
+  assert.equal(game.incoming, false)
+  assert.equal(game.lives, 4)
+  assert.equal(game.score, 10)
 })

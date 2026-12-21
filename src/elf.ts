@@ -206,7 +206,7 @@ export function createElf(decoy?: Decoy) {
     part.castShadow = part.receiveShadow = false
   })
 
-  function dress(place: HidingPlace, golden: boolean) {
+  function dress(place: Pick<HidingPlace, 'greenHat' | 'disguise' | 'facePaint'>, golden: boolean) {
     costume.visible = !decoy || decoy === 'impostor' || golden
     ordinary.visible = !costume.visible
     const cloth = place.disguise && fabrics[place.disguise]

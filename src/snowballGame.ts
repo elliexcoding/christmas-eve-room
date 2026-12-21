@@ -1,15 +1,16 @@
 import * as T from 'three'
 import { gardenPose, gardenWindow } from './gardenJourney'
 import { snowGarden } from './snowGarden'
-import { roundTime, santaHit, Showdown, spots, target, warningAt } from './showdown'
+import { roundTime, santaHit, Showdown, spots, target } from './showdown'
 
 function cue(game: Showdown) {
   if (game.result) return game.result
   if (game.readyIn > 0) return 'Get ready!'
   if (game.ducking) return 'In cover'
   if (game.incoming) return 'Duck now!'
-  if (game.age >= warningAt) return 'Get ready to duck!'
-  return 'Hit the elf!'
+  if (game.age >= game.warningAt) return 'Get ready to duck!'
+  if (game.elves.length === 1) return 'Hit the elf!'
+  return game.elves.some(elf => elf.hitAt !== undefined) ? 'Hit! +10 · One left!' : 'Hit both elves!'
 }
 
 export function snowballGame(

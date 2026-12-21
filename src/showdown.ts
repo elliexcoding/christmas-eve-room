@@ -1,7 +1,10 @@
 // All times are milliseconds of active play. Pausing stops this clock.
+export const levels = {
+  easy: { startingSpots: [1], releaseAt: 4000 },
+  intermediate: { startingSpots: [1, 4], releaseAt: 3000 },
+} as const
+export type Difficulty = keyof typeof levels
 export const roundTime = 60_000
-export const warningAt = 2600
-export const releaseAt = 4000
 export const incomingTime = 1000
 export const flightTime = 320
 export const hideTime = 400
@@ -43,13 +46,19 @@ function hitsSanta(index: number, x: number, y: number, width: number, height: n
 }
 
 type Result = 'Hit! +10' | 'You ducked!' | 'You lost a heart!' | typeof santaHit
-type Shot = { x: number, y: number, start: number, hit?: 'elf' | 'santa' }
+type Elf = { spot: number, hitAt?: number }
+type Shot = { x: number, y: number, start: number, hit?: Elf | 'santa' }
+
+function pickBank(excluded: number[]) {
+  const choices = spots.map((_, i) => i).filter(i => !excluded.includes(i))
+  return choices[Math.floor(Math.random() * choices.length)]
+}
 
 export class Showdown {
   time = 0
   score = 0
   lives = 5
-  spot = 1
+  readonly elves: Elf[]
   santaSpot = 3
   ducking = false
   duckDepth = 0
@@ -60,7 +69,16 @@ export class Showdown {
   private ready = 0
   private opening = 0
 
-  constructor(entrance: 'welcome' | 'replay' | 'none' = 'none') {
+  readonly difficulty: Difficulty
+  readonly releaseAt: number
+  readonly warningAt: number
+
+  constructor(entrance: 'welcome' | 'replay' | 'none' = 'none', difficulty: Difficulty = 'easy') {
+    this.difficulty = difficulty
+    const level = levels[difficulty]
+    this.elves = level.startingSpots.map(spot => ({ spot }))
+    this.releaseAt = level.releaseAt
+    this.warningAt = this.releaseAt - 1400
     if (entrance !== 'none') this.opening = riseTime
     if (entrance === 'welcome') this.opening += welcomeDip
   }
@@ -79,14 +97,14 @@ export class Showdown {
   }
 
   get incoming() {
-    return !this.result && this.age >= releaseAt
+    return !this.result && this.age >= this.releaseAt
   }
 
   throwAt(x: number, y: number, width: number, height: number) {
     if (this.over || this.readyIn > 0 || this.ducking || this.incoming || this.time < this.ready) return
     const shot: Shot = { x: x / width, y: y / height, start: this.time }
-    if (onTarget(this.spot, x, y, width, height)) shot.hit = 'elf'
-    else if (hitsSanta(this.santaSpot, x, y, width, height)) shot.hit = 'santa'
+    shot.hit = this.elves.find(elf => elf.hitAt === undefined && onTarget(elf.spot, x, y, width, height))
+    if (!shot.hit && hitsSanta(this.santaSpot, x, y, width, height)) shot.hit = 'santa'
     this.shot = shot
     this.ready = this.time + 550
   }
@@ -111,14 +129,14 @@ export class Showdown {
     const previousAge = this.age
     this.time = Math.min(roundTime, this.time + (ms - leadIn))
     if (this.result) {
-      // Change banks only while both characters are below the snow.
+      // Reserve a safe bank for Santa before placing the second elf.
       if (previousAge < hideTime && this.age >= hideTime) {
-        const previous = this.spot
-        this.spot = (previous + 1 + Math.floor(Math.random() * (spots.length - 1))) % spots.length
-        // Do not put Santa where the player was just aiming at the elf.
-        const choices = spots.map((_, i) => i)
-          .filter(i => i !== previous && i !== this.spot && i !== this.santaSpot)
-        this.santaSpot = choices[Math.floor(Math.random() * choices.length)]
+        const previous = this.elves.map(elf => elf.spot)
+        const [first, second] = this.elves
+        first.spot = pickBank(previous)
+        this.santaSpot = pickBank([...previous, first.spot, this.santaSpot])
+        if (second) second.spot = pickBank([first.spot, this.santaSpot, second.spot])
+        for (const elf of this.elves) elf.hitAt = undefined
       }
       if (this.readyIn <= 0) {
         this.result = undefined
@@ -130,22 +148,21 @@ export class Showdown {
       const impact = this.shot.start + flightTime
       const hit = this.shot.hit
       this.shot = undefined
-      if (hit && impact < this.appeared + releaseAt) {
-        if (hit === 'elf') {
+      if (hit && impact < this.appeared + this.releaseAt) {
+        if (hit !== 'santa') {
+          hit.hitAt = this.time
           this.score += 10
-          this.result = 'Hit! +10'
+          if (this.elves.every(elf => elf.hitAt !== undefined)) this.result = 'Hit! +10'
         } else {
           this.lives--
           this.result = santaHit
         }
-        this.appeared = this.time
-        return
       }
     }
-    if (this.age >= releaseAt + incomingTime) {
+    if (!this.result && this.age >= this.releaseAt + incomingTime) {
       if (!this.ducking) this.lives--
       this.result = this.ducking ? 'You ducked!' : 'You lost a heart!'
-      this.appeared = this.time
     }
+    if (this.result) this.appeared = this.time
   }
 }

@@ -7,8 +7,8 @@ import {
   type Point,
 } from './model'
 import {
-  flightTime, hideTime, incomingTime, releaseAt, riseTime, santaHit, spots, target,
-  warningAt, welcomeDip, type Showdown,
+  flightTime, hideTime, incomingTime, riseTime, santaHit, spots, target,
+  welcomeDip, type Showdown,
 } from './showdown'
 import { gift, paperRibbon } from './tree'
 import { drift } from './snowfield'
@@ -53,7 +53,7 @@ function characterDepths(game: Showdown | undefined, animate: boolean) {
     return { elf: depth, santa: depth }
   }
   if (game.incoming) {
-    const elapsed = game.age - releaseAt
+    const elapsed = game.age - game.releaseAt
     return { elf: smoothstep(elapsed, 115, 360), santa: smoothstep(elapsed, 0, 280) }
   }
   if (!game.readyIn) return { elf: 0, santa: 0 }
@@ -203,14 +203,18 @@ export function snowGarden() {
   dusting.scale.set(1.24, 0.23, 0.09)
   gifts.rotation.x = 0.15
   batch(gifts)
-  const elf = createElf()
+  const elves = [false, true].map(greenHat => {
+    const elf = createElf()
+    if (greenHat) elf.dress({ greenHat }, false)
+    scene.add(elf.root)
+    const held = ball(elf.wavingArm, '#ffffff', 0.103, [0, -0.26, 0.05])
+    const incoming = ball(scene, '#ffffff', 1, [0, 0, 810])
+    return { elf, held, incoming, position: behindBank(elf.root) }
+  })
   const santa = createSanta()
-  scene.add(elf.root, santa)
-  const held = ball(elf.wavingArm, '#ffffff', 0.103, [0, -0.26, 0.05])
-  const positionElf = behindBank(elf.root)
+  scene.add(santa)
   const positionSanta = behindBank(santa)
   const outgoing = ball(scene, '#ffffff', 1, [0, 0, 800])
-  const incoming = ball(scene, '#ffffff', 1, [0, 0, 810])
   const burst = group(scene)
   for (let i = 0; i < 16; i++) {
     const angle = i * pi / 8
@@ -220,6 +224,12 @@ export function snowGarden() {
 
   // The camera and the hit areas share the same layout on every screen.
   const height = 1000
+  function splash(impact: ReturnType<typeof target>, elapsed: number) {
+    burst.visible = true
+    burst.position.set(impact.x, height - impact.y - elapsed ** 2 * 0.00045, 850)
+    burst.scale.setScalar(impact.size * 0.5 * (0.25 + elapsed / 360))
+  }
+
   const camera = new T.OrthographicCamera(0, 1, height, 0, 1, 5000)
   camera.position.z = 2500
   function resize(width: number) {
@@ -244,57 +254,71 @@ export function snowGarden() {
     camera.zoom = 1 + (1 - settle) * 0.27
     camera.position.y = 100 * (1 - settle)
     camera.updateProjectionMatrix()
-    const { x, y, size } = target(game?.spot ?? 1, width, height)
     const age = game?.age ?? 0
     const friend = target(game?.santaSpot ?? 3, width, height)
     const hitSanta = game?.result === santaHit
-    const hit = game?.result === 'Hit! +10'
     const hiding = characterDepths(game, !!seconds)
     const reacting = game?.result && game.readyIn > riseTime && seconds
     const shake = reacting && hitSanta ? 0.13 * Math.sin(age / 50) * Math.exp(-age / 300) : 0
-    const tumble = reacting && hit ? 0.85 * hiding.elf : 0
     positionSanta(friend.x, height - friend.y, friend.size, hiding.santa, shake + 0.1 * hiding.santa)
-    positionElf(x, height - y, size, hiding.elf, tumble - 0.17 * hiding.elf)
-    const shot = game?.shot
-    const warning = age >= warningAt && !game?.incoming
     const depth = seconds ? game?.duckDepth ?? 0 : Number(!!game?.ducking)
     fort.position.y = T.MathUtils.lerp(-8, 320, depth)
     flakes(width, renderer.domElement.height, seconds)
-    // Finish the throw after release. The elf can no longer be hit during this motion.
-    const throwing = game?.incoming && seconds > 0
-    const waving = !game || (!game.result && game.readyIn > riseTime)
-    elf.update(seconds, waving, false)
-    elf.wavingArm.rotation.x = 0
-    held.visible = warning
-    if (waving && game) {
-      elf.wavingArm.rotation.z = T.MathUtils.lerp(elf.wavingArm.rotation.z, 0.56, hiding.elf)
-    } else if (throwing) {
-      const swing = T.MathUtils.smoothstep(age - releaseAt, 0, 150)
-      elf.wavingArm.rotation.x = -swing * pi / 2
-      elf.wavingArm.rotation.z = 2.1 * (1 - swing)
-    } else if (warning) {
-      const lift = seconds ? T.MathUtils.smoothstep(age, warningAt, warningAt + 280) : 1
-      elf.wavingArm.rotation.z = 0.56 + 1.54 * lift
+
+    burst.visible = false
+    if (game?.result && game.result !== 'Hit! +10' && seconds && age < 360) {
+      splash(hitSanta ? friend : { x: width / 2, y: 580, size: 290 }, age)
     }
+    const waving = !game || (!game.result && game.readyIn > riseTime)
+    elves.forEach(({ elf, held, incoming, position }, i) => {
+      const player = game?.elves[i]
+      incoming.visible = false
+      // Only the first elf waves at the welcome screen.
+      if (i > 0 && (!player || waving)) {
+        elf.root.visible = false
+        return
+      }
+      const at = target(player?.spot ?? 1, width, height)
+      const { x, y, size } = at
+      elf.update(seconds, waving, false)
+      elf.wavingArm.rotation.x = 0
+      held.visible = false
+      if (game && player?.hitAt !== undefined) {
+        const elapsed = game.time - player.hitAt
+        const sink = seconds ? smoothstep(elapsed, 0, 340) : 1
+        position(x, height - y, size, sink, 0.68 * sink)
+        if (seconds && elapsed < 360) splash(at, elapsed)
+        return
+      }
+      position(x, height - y, size, hiding.elf, -0.17 * hiding.elf)
+      if (!game) return
+      if (waving) {
+        elf.wavingArm.rotation.z = T.MathUtils.lerp(elf.wavingArm.rotation.z, 0.56, hiding.elf)
+      } else if (game.incoming) {
+        const elapsed = age - game.releaseAt
+        if (seconds) {
+          const swing = smoothstep(elapsed, 0, 150)
+          elf.wavingArm.rotation.x = -swing * pi / 2
+          elf.wavingArm.rotation.z = 2.1 * (1 - swing)
+        }
+        const t = elapsed / incomingTime
+        incoming.visible = true
+        incoming.position.x = T.MathUtils.lerp(x + 0.31 * size, width / 2, t)
+        incoming.position.y = T.MathUtils.lerp(height - y - 0.08 * size, 420, t) + 560 * t * (1 - t)
+        incoming.scale.setScalar(0.1 * size + 75 * t * t)
+      } else if (age >= game.warningAt) {
+        held.visible = true
+        const lift = seconds ? smoothstep(age, game.warningAt, game.warningAt + 280) : 1
+        elf.wavingArm.rotation.z = 0.56 + 1.54 * lift
+      }
+    })
+    const shot = game?.shot
     outgoing.visible = !!shot
     if (shot && game) {
       const t = (game.time - shot.start) / flightTime
       outgoing.position.x = width * T.MathUtils.lerp(0.5, shot.x, t)
       outgoing.position.y = T.MathUtils.lerp(135, height * (1 - shot.y), t) + 420 * t * (1 - t)
       outgoing.scale.setScalar(49 - 29 * t)
-    }
-    incoming.visible = !!game?.incoming
-    if (game?.incoming) {
-      const t = (age - releaseAt) / incomingTime
-      incoming.position.x = T.MathUtils.lerp(x + 0.31 * size, width / 2, t)
-      incoming.position.y = T.MathUtils.lerp(height - y - 0.08 * size, 420, t) + 560 * t * (1 - t)
-      incoming.scale.setScalar(0.1 * size + 75 * t * t)
-    }
-    burst.visible = !!game?.result && age < 360 && !!seconds
-    if (burst.visible) {
-      const impact = hitSanta ? friend : hit ? { x, y, size } : { x: width / 2, y: 580, size: 290 }
-      burst.position.set(impact.x, height - impact.y - age ** 2 * 0.00045, 850)
-      burst.scale.setScalar(impact.size * 0.5 * (0.25 + age / 360))
     }
     const clipping = renderer.localClippingEnabled
     renderer.localClippingEnabled = true
