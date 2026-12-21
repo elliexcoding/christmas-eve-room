@@ -16,7 +16,11 @@ pnpm run dev
 ```
 
 Open the address that Vite prints. Move the pointer to change the viewpoint slightly.
-The system setting for reduced motion stops the animation and camera movement.
+Reduced motion stops idle animation and camera movement. The snowball clock still runs during play.
+
+Run `pnpm test` for the automated tests.
+Run `pnpm run check` for the tests, type checks and GitHub Pages build.
+See the [development guide](AGENTS.md) for the repository map and [quality checks](docs/harness/quality-gates.md).
 
 Run `pnpm run build` to check the types and build the site in `dist/`.
 Run `pnpm run preview` to serve that build locally.
@@ -52,30 +56,6 @@ Reduced motion skips both flights.
 The picture shows the other theme. The menu supports Tab and Enter.
 The browser remembers your choice in this tab if session storage is available.
 
-## Extend the scene
-
-Register a new function in `builders` in [src/main.ts](src/main.ts).
-Each function receives its own named Three.js group.
-Add models to that group and optionally return an update function that receives time in seconds.
-
-- [room.ts](src/room.ts) builds the walls, floor, ceiling and window frame.
-- [theme.ts](src/theme.ts) switches the window view, wallpaper and tree decorations.
-- [landscape.ts](src/landscape.ts) builds the winter view and animates the snow.
-- [flight.ts](src/flight.ts) animates the camera, window light and stars using the timings in [flightPose.ts](src/flightPose.ts).
-- [moon.ts](src/moon.ts) draws the lunar landscape and builds the rocket.
-- [hearth.ts](src/hearth.ts) builds the fireplace, stockings and wreath, and animates the flames, sparks and lighting.
-- [tree.ts](src/tree.ts) builds the tree and presents.
-- [decorations.ts](src/decorations.ts) adds the toys, open storybook and snowboard.
-- [toys.ts](src/toys.ts) positions the buttons over the toys and controls when each animation starts and stops.
-- [train.ts](src/train.ts) builds the train and animates the journeys along the paths in [trainRoute.ts](src/trainRoute.ts).
-- [furniture.ts](src/furniture.ts) builds the armchair and table.
-- [festive.ts](src/festive.ts) and [model.ts](src/model.ts) provide reusable decorations, shapes and materials.
-
-The floor is at `y = 0`. Positive Z points towards the camera.
-Keep objects that need their own movement or input outside groups passed to `batch()`.
-This function combines fixed meshes that share a material, so they lose their individual identities.
-The renderer calculates shadows once. Set `renderer.shadowMap.needsUpdate` when a shadow caster moves.
-
 ## Play Snowball Showdown
 
 Select the snow globe in the wreath above the fireplace to travel through the window into the snowy garden.
@@ -99,12 +79,6 @@ One duck blocks both snowballs. Each attack costs at most one heart.
 Release to throw again. The round ends after 60 seconds or when you lose all five hearts.
 Select **Pause** or press Escape to pause. You can resume or return to the room.
 **Play again** starts a new round at the same level.
-
-## Visual checks
-
-Check the scene in landscape and portrait orientations.
-Confirm that the fire stays inside the arch and snow stays outside the window.
-Enable reduced motion and check that the scene stays still after a resize.
 
 ## Play The Naughty Elf
 
@@ -138,12 +112,8 @@ When you find him, he hides again after a two-second countdown. Select **End gam
 Use Tab and Enter for the game controls. Tab skips hidden characters.
 There is no time limit or score.
 
-[Hiding places](src/hidingPlaces.ts) specify the eye positions for each level, the tilt and the clue.
-Easy and Hard each have 14 places. Extreme and Legendary share 30 places. The elf uses all 30 before he repeats one.
-[Room layouts](src/shuffle.ts) specify which decorations move from their original positions.
-Give a hiding place an `anchor` to make it follow a decoration. Keep the decoration separate from fixed meshes when calling `batch()`.
-After a scenery or camera change, check every place in portrait and landscape in both themes.
-Check that the face and bell are visible and that you can select each character separately.
-Check that Tab and Shift+Tab skip hidden figures before and after a hint.
-Repeat this check in the round after **Show me**.
-Run `node --test tests/*.test.*` with Node.js 24 to check the game, flights and decoration animations.
+## Extend the scene
+
+Use the [architecture map](ARCHITECTURE.md) to find the relevant builder, game controller or timing function.
+Read the [interaction rules](docs/harness/principles.md) before adding an object that moves or responds to input.
+Run the [browser checks](docs/harness/quality-gates.md) for the features you change.
