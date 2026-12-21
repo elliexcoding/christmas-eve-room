@@ -22,6 +22,7 @@ import {
   type Point,
 } from './model'
 import { light, star } from './festive'
+import { treeLightShow } from './treeLights'
 import type { RoomShuffle } from './shuffle'
 import { pulse, type Toy } from './toys'
 
@@ -225,11 +226,15 @@ export function tree(root: T.Group, space: T.Group, toys: Toy[], shuffle: RoomSh
     (color) => new T.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.3 }),
   )
   const rnd = randomSource(25)
-  const halos: T.SpriteMaterial[] = []
+  const rows = []
   cylinder(p, '#4d291c', 0.16, 0.24, 1.67, [0, 0.84, 0])
   shadow(p, [0, 0.017, 0], 5.3, 4.1, 1)
   const ivory = new T.MeshStandardMaterial({ color: '#fff2d2', metalness: 0.2, roughness: 0.28 })
   for (let i = 0; i < 7; i++) {
+    // A separate material per row keeps the room's other lights warm.
+    const bulb = lit('#fff8bc').clone()
+    const halos: T.SpriteMaterial[] = []
+    rows.push({ bulb, halos })
     const r = 1.68 - i * 0.214,
       y = 0.71 + i * 0.558,
       h = i === 6 ? 0.72 : 1.53 - i * 0.102
@@ -242,8 +247,7 @@ export function tree(root: T.Group, space: T.Group, toys: Toy[], shuffle: RoomSh
       const pt: Point = [Math.sin(a) * radius, y + dy, Math.cos(a) * radius]
       cord.push(pt)
       if (j % (i < 3 ? 2 : 4) === 0 && Math.cos(a) > -0.55) {
-        const bulb = light(p, pt, 0.033 + rnd() * 0.012)
-        halos.push(bulb.material)
+        halos.push(light(p, pt, 0.033 + rnd() * 0.012, bulb).material)
       }
     }
     line(p, '#b47826', 0.011, cord)
@@ -278,15 +282,21 @@ export function tree(root: T.Group, space: T.Group, toys: Toy[], shuffle: RoomSh
       cylinder(p, brass, 0.034, 0.04, 0.05, [at[0], at[1] + size, at[2]], 10)
     }
   }
-  star(p, [0, 5.01, 0])
+  const topper = star(p, [0, 5.01, 0])
   place(p, new T.PointLight(0xffab43, 3.55, 4.4), [0.29, 2.02, 1.82])
   place(p, new T.PointLight(0xffba51, 1.76, 2.75), [0, 4.92, 0.48])
   batch(p)
   batch(planets)
   shuffle.swap('gold', pair[0], 'ruby', pair[1])
   toys.push(presents(p, ivory, shuffle))
+  toys.push({
+    base: group(topper, [0, -0.43, 0]),
+    label: 'Select the tree star three times for a light show',
+    width: 0.86, height: 0.86, clicks: 3, castsShadow: false,
+    ...treeLightShow(rows),
+  })
 
-  // Keep each bulb lit and vary only its surrounding glow.
+  const halos = rows.flatMap(row => row.halos)
   return (t: number) => {
     halos.forEach((halo, i) => {
       const speed = 1.2 + (i % 5) * 0.17

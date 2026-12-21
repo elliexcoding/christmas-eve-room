@@ -39,7 +39,7 @@ export function createSanta() {
   }
   ball(santa, '#ff8663', 0.051, [0, -0.052, 0.077], [1.14, 0.86, 0.8])
 
-  // Keep the sign and its mitten separate from the permanent parts of Santa.
+  // Add the sign after batching so we can hide it outside Easy mode.
   batch(santa)
   const board = group(santa, [warningSign.x, warningSign.y, 0])
   cylinder(board, '#834327', 0.016, 0.016, 0.28, [0, -0.133, -0.04])

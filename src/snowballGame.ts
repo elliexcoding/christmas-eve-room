@@ -64,12 +64,13 @@ export function snowballGame(
     journey = undefined
     view.reset()
     skip.hidden = true
+    start.hidden = outside
     if (outside) {
       show('Snowball Showdown', '5 hearts · 60 seconds · 10 points per elf')
     } else {
       renderer.domElement.removeAttribute('aria-hidden')
       menu.inert = false
-      menu.hidden = false
+      menu.classList.remove('snow-trip')
       start.focus({ preventScroll: true })
     }
   }
@@ -87,7 +88,7 @@ export function snowballGame(
   start.onclick = () => {
     garden ??= snowGarden()
     menu.inert = true
-    menu.hidden = true
+    menu.classList.add('snow-trip')
     renderer.domElement.setAttribute('aria-hidden', 'true')
     travel(true)
   }
@@ -249,6 +250,11 @@ export function snowballGame(
   const centre = new T.Vector3()
   function position(camera: T.Camera) {
     centre.set(0, 4.47, -0.99).project(camera)
+    // The projected width can grow without bound as the camera passes the wreath.
+    if (journey && Math.abs(centre.x) > 2) {
+      start.hidden = true
+      return
+    }
     start.style.left = (1 + centre.x) * 50 + '%'
     start.style.top = (1 - centre.y) * 50 + '%'
     const x = centre.x

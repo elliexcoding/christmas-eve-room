@@ -41,3 +41,25 @@ test('switching off motion resets each active toy even if the frame clock return
   }
   assert.deepEqual(poses, [0, 0])
 })
+
+test('the tree needs three selections each time, including after an interruption', () => {
+  const poses = []
+  const tree = playOnce({ clicks: 3, duration: 2, pose: t => poses.push(t) })
+  tree.play(1)
+  tree.play(2)
+  assert.equal(tree.update(2, true), false)
+  tree.update(2.1, false)
+  tree.play(3)
+  tree.play(4)
+  assert.equal(tree.update(4, true), false)
+  tree.play(5)
+  tree.update(6, true)
+  tree.play(6.1)
+  tree.update(7, true)
+  assert.deepEqual(poses, [0.5, 0])
+  tree.play(8)
+  tree.play(9)
+  assert.equal(tree.update(9, true), false)
+  tree.play(10)
+  assert.equal(tree.update(11, true), true)
+})

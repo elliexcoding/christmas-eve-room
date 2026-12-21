@@ -290,7 +290,6 @@ export function snowGarden() {
     elves.forEach(({ elf, held, incoming, position }, i) => {
       const player = game?.elves[i]
       incoming.visible = false
-      // Only the first elf waves at the welcome screen.
       if (i > 0 && (!player || waving)) {
         elf.root.visible = false
         return
