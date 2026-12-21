@@ -25,8 +25,9 @@ Run `pnpm run preview` to serve that build locally.
 
 Select the framed planet above the snowboard to visit **Christmas in space**.
 The room lifts off and lands on the Moon in about six seconds.
-Select **Skip flight** or press Escape to land immediately.
-Reduced motion skips the flight. Select the framed tree to return to the snowy cottage immediately.
+Select the framed tree to fly back to the snowy cottage. The original wallpaper and tree decorations return during the flight.
+Select **Skip flight** or press Escape to land immediately in either direction.
+Reduced motion skips both flights.
 The picture shows the other theme. The menu supports Tab and Enter.
 The browser remembers your choice in this tab if session storage is available.
 

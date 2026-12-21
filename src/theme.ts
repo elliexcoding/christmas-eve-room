@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { flightEffects } from './flight'
-import { flightDuration, flightPose } from './flightPose'
+import { type Destination, flightDuration, flightPose } from './flightPose'
 import { landscape } from './landscape'
 import { group, pi, randomSource, texture } from './model'
 import { moon } from './moon'
@@ -49,7 +49,7 @@ export function christmasTheme(
   const menu = document.querySelector<HTMLElement>('#menu-overlay')!
   const skip = document.querySelector<HTMLButtonElement>('#skip-flight')!
   let effects: ReturnType<typeof flightEffects> | undefined
-  let launched: number | undefined
+  let flight: { started: number; destination: Destination } | undefined
   let surface: T.Group | undefined
   const button = document.querySelector<HTMLButtonElement>('#theme-switch')!
   const winter = group(scene)
@@ -92,10 +92,10 @@ export function christmasTheme(
   }
   select(cosmic)
 
-  function arrive(enabled: boolean) {
-    select(enabled)
-    if (launched !== undefined) {
-      launched = undefined
+  function arrive(destination: Destination) {
+    select(destination === 'moon')
+    if (flight) {
+      flight = undefined
       effects!.reset()
       winter.position.y = 0
       surface!.position.y = 0
@@ -112,29 +112,32 @@ export function christmasTheme(
   }
 
   button.onclick = () => {
-    if (cosmic || motion.matches) return arrive(!cosmic)
+    const destination = cosmic ? 'winter' : 'moon'
+    if (motion.matches) return arrive(destination)
     prepareMoon()
     effects ??= flightEffects(scene, windowLight)
     menu.inert = true
     skip.hidden = false
     skip.focus({ preventScroll: true })
-    launched = performance.now() / 1000
+    flight = { started: performance.now() / 1000, destination }
   }
-  skip.onclick = () => arrive(true)
+  skip.onclick = () => {
+    if (flight) arrive(flight.destination)
+  }
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && launched !== undefined) arrive(true)
+    if (event.key === 'Escape' && flight) arrive(flight.destination)
   })
 
   function fly(camera: T.Camera, seconds: number) {
-    if (launched === undefined) return
-    const t = Math.max(0, seconds - launched)
-    if (t >= flightDuration || motion.matches) return arrive(true)
-    const pose = flightPose(t)
+    if (!flight) return
+    const t = Math.max(0, seconds - flight.started)
+    if (t >= flightDuration || motion.matches) return arrive(flight.destination)
+    const pose = flightPose(t, flight.destination)
     if (pose.lunar !== cosmic) {
       select(pose.lunar)
       redraw()
     }
-    winter.position.y = -5.6 * pose.launch
+    winter.position.y = pose.winterY
     surface!.position.y = pose.surfaceY
     effects!.update(pose, camera)
   }

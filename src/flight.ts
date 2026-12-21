@@ -92,6 +92,7 @@ export function flightEffects(scene: T.Scene, lamp: T.PointLight) {
     night.opacity = pose.skyOpacity
     planet.position.y = pose.planetY
     planet.visible = Math.abs(planet.position.y) < 3
+    lines.scale.y = pose.direction
     streaks.opacity = Math.sqrt(pose.speed)
     stars.forEach(({ x, y, depth }, i) => {
       const height = 3 - ((y + pose.distance * depth) % 6)
