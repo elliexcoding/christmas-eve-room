@@ -180,6 +180,53 @@ function armchair(root: T.Group) {
   })
   box(cushion, new T.MeshStandardMaterial({ map }), [0.932, 0.902, 0.368], [0, 0, 0], 0.181)
 }
+function hotChocolate(cup: T.Group): Toy {
+  const steam = group(cup, [0, 0.35, 0])
+  steam.visible = false
+  const mist = texture(64, 128, c => {
+    const edges = c.createLinearGradient(0, 0, 64, 0)
+    edges.addColorStop(0, '#fff0')
+    edges.addColorStop(0.5, '#fff')
+    edges.addColorStop(1, '#fff0')
+    c.fillStyle = edges
+    c.fillRect(0, 0, 64, 128)
+    c.globalCompositeOperation = 'destination-in'
+    const fade = c.createLinearGradient(0, 0, 0, 128)
+    fade.addColorStop(0, '#fff0')
+    fade.addColorStop(0.7, '#fff')
+    fade.addColorStop(1, '#fff0')
+    c.fillStyle = fade
+    c.fillRect(0, 0, 64, 128)
+  })
+  const material = new T.MeshBasicMaterial({
+    map: mist, color: '#fff4e2', transparent: true, depthWrite: false,
+  })
+  const wisps = [-0.08, 0, 0.08].map(x =>
+    mesh(steam, new T.PlaneGeometry(1, 1, 1, 24), material, [x, 0, 0]),
+  )
+  return {
+    base: group(cup, [0.04, -0.08, 0]),
+    label: 'Make the hot chocolate steam',
+    width: 0.57, height: 0.5, duration: 4, narrow: true, castsShadow: false,
+    pose(t) {
+      steam.visible = t > 0
+      material.opacity = 0.64 * T.MathUtils.smoothstep(t, 0, 0.15) * (1 - T.MathUtils.smoothstep(t, 0.7, 1))
+      wisps.forEach(({ geometry }, i) => {
+        const points = geometry.attributes.position
+        const phase = t * 13 + i * 2.1
+        const height = (i === 1 ? 0.76 : 0.56) + 0.08 * Math.sin(phase)
+        for (let j = 0; j < points.count; j += 2) {
+          const y = geometry.attributes.uv.getY(j)
+          const x = (0.018 + y * 0.05) * Math.sin(y * 9 - phase)
+          const radius = 0.026 + 0.065 * y
+          points.setXY(j, x - radius, y * height)
+          points.setXY(j + 1, x + radius, y * height)
+        }
+        points.needsUpdate = true
+      })
+    },
+  }
+}
 function table(root: T.Group) {
   const p = group(root, [2.982, 0, 1.78])
   const wood = '#753719'
@@ -215,7 +262,7 @@ function table(root: T.Group) {
     ).rotation.y = i
   const wick = candle(p, -0.237, 0.963, -0.069, 0.302, 0.117)
   const lamp = place(p, new T.PointLight(0xffad54, 0.95, 2.25), [-0.237, 1.52, -0.069])
-  return { wicks: [wick], lamp }
+  return { wicks: [wick], lamp, cup }
 }
 export function furniture(root: T.Group, toys: Toy[]) {
   readingLamp(root)
@@ -223,6 +270,6 @@ export function furniture(root: T.Group, toys: Toy[]) {
   armchair(root)
   const light = table(root)
   batch(root)
-  toys.push(bookcase(root))
+  toys.push(bookcase(root), hotChocolate(light.cup))
   return candlelight(light)
 }

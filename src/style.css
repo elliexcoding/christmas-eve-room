@@ -87,6 +87,22 @@ body::after {
   min-height: 24px;
 }
 
+/* The cup and teddy bear are only 24 pixels apart on a 375-pixel screen. */
+#menu-overlay .toy.narrow {
+  min-width: clamp(24px, 6vw, 44px);
+}
+
+#menu-overlay .toy.repeat {
+  border-radius: 50%;
+  transition: background-color 0.35s, box-shadow 0.35s;
+}
+
+#menu-overlay .toy.repeat:active {
+  background-color: #fff5ac66;
+  box-shadow: 0 0 20px #ffd667;
+  transition: none;
+}
+
 #elf-start {
   z-index: 1;
 }

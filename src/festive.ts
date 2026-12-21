@@ -19,8 +19,8 @@ import {
 } from './model'
 
 const bulb = lit('#fff8bc')
-export function light(p: T.Group, at: Point, r = 0.036) {
-  ball(p, bulb, r, at)
+export function light(p: T.Group, at: Point, r = 0.036, finish = bulb) {
+  ball(p, finish, r, at)
   return glow(p, [at[0], at[1], at[2] + r], r * 14, '#ff9d2d', 0.79)
 }
 
