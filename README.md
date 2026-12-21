@@ -76,8 +76,8 @@ Choose a level. The 60-second clock starts when the characters are in position.
 
 Click or tap an elf to throw a snowball. You can also select a snowbank with the arrow keys and press Enter.
 Each hit on an elf scores 10 points. Your snowball must arrive before the elves throw.
-Avoid Santa and the reindeer. Each holds a red no-entry sign.
-Hitting either character or their sign costs one heart and ends that exchange.
+Hitting Santa or the reindeer costs one heart and ends that exchange.
+Santa holds a red no-entry sign only on Easy. Hitting the sign also costs one heart.
 You keep any points you have scored.
 
 When an elf raises a snowball, prepare to duck. Keep **Hold to duck** or the space bar pressed until the snowballs hit the fort.

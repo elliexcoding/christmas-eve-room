@@ -66,25 +66,25 @@ function hitsAntler(x: number, y: number) {
 
 type Friend = 'santa' | 'reindeer'
 
-function hitsFriend(at: ReturnType<typeof target>, x: number, y: number, friend: Friend) {
+function hitsFriend(at: ReturnType<typeof target>, x: number, y: number, friend: Friend, withSign = false) {
   const dx = (x - at.x) / at.size
   const dy = (at.y - y) / at.size
-  if (Math.hypot(dx - warningSign.x, dy - warningSign.y) <= warningSign.radius) return true
   if (friend === 'reindeer') {
     const side = Math.abs(dx)
     const head = Math.hypot(dx, dy) <= 0.195
     const ear = ((side - 0.21) / 0.085) ** 2 + ((dy - 0.035) / 0.05) ** 2 <= 1
     const chest = dy < -0.13 && dy > -0.3 && side < 0.165
-    const hoof = Math.hypot(dx - 0.307, dy + 0.168) < 0.053
-    const arm = dy < -0.158 && dy > -0.285 && dx > -0.235 && dx < 0.28
-    return head || ear || chest || arm || hoof || hitsAntler(side, dy)
+    const arm = dy < -0.158 && dy > -0.285 && side < 0.235
+    return head || ear || chest || arm || hitsAntler(side, dy)
   }
   const head = (dx / 0.244) ** 2 + (dy / 0.3) ** 2 <= 1
   const hat = (dx / 0.22) ** 2 + ((dy - 0.18) / 0.166) ** 2 <= 1
   const pompom = Math.hypot(dx + 0.21, dy - 0.205) <= 0.073
   const coat = dy < -0.13 && dy > -0.3 && Math.abs(dx) < 0.293
+  if (head || hat || pompom || coat) return true
+  if (!withSign) return false
   const mitten = Math.hypot(dx - 0.318, dy + 0.165) <= 0.065
-  return head || hat || pompom || coat || mitten
+  return mitten || Math.hypot(dx - warningSign.x, dy - warningSign.y) <= warningSign.radius
 }
 
 type Result = 'Hit! +10' | 'You ducked!' | 'You lost a heart!' | typeof santaHit | typeof reindeerHit
@@ -137,6 +137,10 @@ export class Showdown {
     return this.time >= roundTime || this.lives === 0
   }
 
+  get showSantaSign() {
+    return this.difficulty === 'easy'
+  }
+
   get friendHit() {
     return this.result === santaHit || this.result === reindeerHit
   }
@@ -151,7 +155,7 @@ export class Showdown {
     shot.hit = this.elves.find(elf =>
       elf.hitAt === undefined && onTarget(elf.spot, x, y, width, height, this.difficulty))
     const santa = target(this.santaSpot, width, height, this.difficulty)
-    if (!shot.hit && hitsFriend(santa, x, y, 'santa')) shot.hit = 'santa'
+    if (!shot.hit && hitsFriend(santa, x, y, 'santa', this.showSantaSign)) shot.hit = 'santa'
     if (!shot.hit && this.reindeerSpot !== undefined) {
       const reindeer = target(this.reindeerSpot, width, height, this.difficulty)
       if (hitsFriend(reindeer, x, y, 'reindeer')) shot.hit = 'reindeer'

@@ -211,7 +211,7 @@ export function snowGarden() {
     const incoming = ball(scene, '#ffffff', 1, [0, 0, 810])
     return { elf, held, incoming, position: behindBank(elf.root) }
   })
-  const santa = createSanta()
+  const { santa, board } = createSanta()
   const reindeer = createReindeer()
   scene.add(santa, reindeer)
   const positionReindeer = behindBank(reindeer)
@@ -264,6 +264,7 @@ export function snowGarden() {
     camera.position.y = 100 * (1 - settle)
     camera.updateProjectionMatrix()
     const age = game?.age ?? 0
+    board.visible = !!game?.showSantaSign
     const santaAt = target(game?.santaSpot ?? 3, width, height, difficulty)
     const reindeerAt = game?.reindeerSpot === undefined || waving
       ? undefined : target(game.reindeerSpot, width, height, difficulty)

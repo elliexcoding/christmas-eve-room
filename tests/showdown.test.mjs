@@ -18,7 +18,7 @@ test('each snowbank has a distinct target in landscape and portrait', () => {
   }
 })
 
-test('seven Intermediate banks keep separate 44-pixel or larger targets with room for signs', () => {
+test('seven Intermediate banks keep separate 44-pixel or larger targets with room for antlers', () => {
   assert.equal(levels.easy.spots.length, 5)
   assert.equal(levels.intermediate.spots.length, 7)
   for (const [width, height] of [[320, 568], [375, 812], [768, 1024], [860, 1000], [568, 320], [1280, 720]]) {
@@ -209,7 +209,7 @@ test('Santa changes snowbanks, avoids both elf positions and can take the last h
   assert.equal(new Showdown().lives, 5)
 })
 
-test('Santa’s hat, mittens and sign count, but empty space and other banks are safe', () => {
+test('On Easy, Santa’s hat, mittens and sign count, but empty space and other banks are safe', () => {
   for (const [width, height] of [[1280, 800], [320, 600], [710, 330]]) {
     for (const index of spots.keys()) {
       const { x, y, size } = target(index, width, height)
@@ -391,10 +391,25 @@ test('only Intermediate has a reindeer and a direct hit costs one heart on arriv
   assert.equal(game.age, 0)
 })
 
-test('the reindeer sign counts but gaps around the antlers and late hits are safe', () => {
+test('on Intermediate the former signs and grips are safe to hit', () => {
+  for (const spot of ['santaSpot', 'reindeerSpot']) {
+    for (const [dx, dy] of [[0.332, -0.047], [0.335, 0.167]]) {
+      const game = new Showdown('none', 'intermediate')
+      const { x, y, size } = target(game[spot], 375, 812, game.difficulty)
+      game.throwAt(x + dx * size, y + dy * size, 375, 812)
+      game.advance(flightTime)
+      assert.equal(game.lives, 5)
+      assert.equal(game.result, undefined)
+      game.advance(intermediateReleaseAt - flightTime)
+      assert.equal(game.incoming, true)
+    }
+  }
+})
+
+test('direct antler hits count but gaps around the antlers and late hits are safe', () => {
   for (const [width, height] of [[320, 568], [1280, 720]]) {
     for (const [dx, dy, late, lives] of [
-      [0.332, -0.047, false, 4], [0.31, 0.17, false, 4], [-0.28, -0.23, false, 4],
+      [-0.28, -0.23, false, 4],
       [0.05, -0.31, false, 5], [0.22, -0.32, false, 5], [0, 0, true, 5],
     ]) {
       const game = new Showdown('none', 'intermediate')
