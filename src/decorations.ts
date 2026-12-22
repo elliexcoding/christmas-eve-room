@@ -1,8 +1,9 @@
 import * as T from 'three'
-import { ball, batch, box, cylinder, glow, gold, group, line, lit, pi, relief, ruby, shadow } from './model'
+import { ball, batch, box, cylinder, gold, group, line, lit, pi, ruby, shadow } from './model'
 import { train } from './train'
 import type { RoomShuffle } from './shuffle'
 import { connectTrain, type Toy } from './toys'
+import { gingerbread } from './gingerbread'
 import { rockingHorse } from './rockingHorse'
 import { storybook } from './storybook'
 import { snowboard } from './snowboard'
@@ -10,7 +11,6 @@ import { snowboard } from './snowboard'
 const cream = '#fff0ce'
 const pine = '#17705a'
 const navy = '#192337'
-const biscuit = '#be642e'
 
 function teddy(root: T.Group): Toy {
   const bear = group(root, [4.22, 0.89, 0.95])
@@ -60,58 +60,6 @@ function teddy(root: T.Group): Toy {
       const lift = T.MathUtils.smoothstep(Math.min(t, 1 - t), 0, 0.24)
       head.rotation.z = 0.13 + lift * (0.28 + 0.08 * Math.sin(4 * pi * t))
       paw.rotation.z = 0.48 + lift * (1.63 + 0.4 * Math.sin(8 * pi * t))
-    },
-  }
-}
-
-function gingerbread(root: T.Group): Toy {
-  const base = group(root, [3.46, 1.38, -1.01])
-  base.rotation.y = -0.12
-  shadow(base, [0, 0.005, 0], 1.15, 0.69)
-  const house = group(base)
-  const gable = new T.Shape()
-  gable.moveTo(-0.35, 0)
-  gable.lineTo(0.35, 0)
-  gable.lineTo(0.35, 0.38)
-  gable.lineTo(0, 0.68)
-  gable.lineTo(-0.35, 0.38)
-  gable.closePath()
-  relief(house, biscuit, gable, 0.388, [0, 0.01, -0.194], 0.008)
-  box(house, cream, [0.81, 0.05, 0.5], [0, 0.025, 0], 0.025)
-  box(house, biscuit, [0.11, 0.26, 0.12], [0.207, 0.591, -0.059])
-  box(house, cream, [0.14, 0.05, 0.146], [0.207, 0.717, -0.059], 0.02)
-  box(house, cream, [0.182, 0.268, 0.025], [0, 0.165, 0.206], 0.012)
-  box(house, ruby, [0.137, 0.237, 0.03], [0, 0.152, 0.216], 0.012)
-  ball(house, gold, 0.018, [0.041, 0.145, 0.239])
-  for (const s of [-1, 1]) {
-    const roof = group(house, [0.197 * s, 0.535, 0])
-    roof.rotation.z = -s * 0.7
-    box(roof, biscuit, [0.57, 0.06, 0.488], [0, 0, 0], 0.016)
-    box(roof, cream, [0.574, 0.05, 0.51], [0, 0.042, 0], 0.024)
-    for (let i = 0; i < 6; i++) {
-      const x = (i - 2.5) * 0.09 * s
-      ball(roof, cream, 0.046, [x, 0.026, 0.243])
-      ball(roof, i % 2 ? ruby : pine, 0.025, [x, 0.03, 0.277])
-      ball(house, cream, 0.035, [s * 0.344, 0.066 + 0.059 * i, 0.198])
-    }
-    const x = 0.211 * s
-    box(house, lit('#ffc455'), [0.133, 0.15, 0.023], [x, 0.214, 0.207])
-    box(house, cream, [0.016, 0.15, 0.025], [x, 0.214, 0.215])
-    box(house, cream, [0.133, 0.016, 0.025], [x, 0.214, 0.215])
-    box(house, cream, [0.172, 0.024, 0.044], [x, 0.14, 0.218], 0.01)
-  }
-  ball(house, cream, 0.091, [0, 0.45, 0.2], [1, 1, 0.23])
-  ball(house, pine, 0.07, [0, 0.45, 0.22], [1, 1, 0.28])
-  ball(house, ruby, 0.036, [0, 0.45, 0.24])
-  batch(house)
-  const windows = [-0.211, 0.211].map(x => glow(house, [x, 0.214, 0.25], 0.7, '#ffbd42', 0))
-  return {
-    base, label: 'Rock the gingerbread house', width: 0.95, height: 0.78, duration: 2.1,
-    pose(t) {
-      const angle = 0.2 * Math.sin(5 * pi * t) * (1 - t)
-      house.rotation.z = angle
-      house.position.y = 0.405 * Math.abs(Math.sin(angle))
-      for (const pane of windows) pane.material.opacity = 5 * Math.abs(angle)
     },
   }
 }
