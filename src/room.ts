@@ -1,10 +1,10 @@
 import * as T from 'three'
+import { curtains } from './curtains'
 import { light } from './festive'
 import {
   batch,
   box,
   brass,
-  cylinder,
   group,
   mesh,
   line,
@@ -207,25 +207,7 @@ function windowFrame(root: T.Group) {
   box(p, walnut, [3.54, 0.1, 0.19], [0, 0.18, 0], 0.015)
   box(p, '#93502b', [4.17, 0.16, 0.76], [0, -1.94, 0.16], 0.04)
   box(p, walnut, [3.84, 0.18, 0.44], [0, -2.08, 0.1], 0.02)
-  cylinder(p, brass, 0.043, 0.043, 4.82, [0, 2.23, 0.61]).rotation.z = pi / 2
-  for (const s of [-1, 1]) {
-    const geo = new T.PlaneGeometry(1, 1, 64, 48)
-    const v = geo.attributes.position
-    for (let i = 0; i < v.count; i++) {
-      const u = v.getX(i) + 0.5,
-        t = 0.5 - v.getY(i)
-      const tie = Math.pow(Math.abs(t - 0.62), 0.76)
-      v.setXYZ(
-        i,
-        s * (1.73 + 0.6 * (1 - tie) + (u - 0.82) * (0.25 + 1.39 * tie)),
-        2.22 - 5.28 * t + 0.08 * Math.cos(u * 25) * t,
-        0.62 + 0.095 * Math.cos(u * 27) + 0.05 * Math.sin(t * 11),
-      )
-    }
-    geo.computeVertexNormals()
-    mesh(p, geo, new T.MeshStandardMaterial({ color: '#8f1328', side: T.DoubleSide }), [0, 0, 0])
-    box(p, brass, [0.36, 0.135, 0.3], [s * 2.24, -1.05, 0.62], 0.06)
-  }
+  curtains(p)
 }
 function ceiling(root: T.Group) {
   box(root, '#512619', [26, 0.28, 19], [0, 6.61, 7.6])
