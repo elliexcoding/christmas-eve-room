@@ -1,12 +1,9 @@
 import * as T from 'three'
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { presents } from './presents'
 import {
   ball,
   batch,
-  box,
   brass,
-  contactShadow,
   cylinder,
   gold,
   group,
@@ -19,167 +16,14 @@ import {
   ruby,
   shadow,
   texture,
-  type Finish,
   type Point,
 } from './model'
 import { light } from './festive'
 import { fir } from './fir'
 import { treeLightShow } from './treeLights'
 import type { RoomShuffle } from './shuffle'
-import { pulse, type Toy } from './toys'
+import type { Toy } from './toys'
 
-function wrapping(bg: string, fg: string) {
-  const map = texture(256, 256, (c) => {
-    c.fillStyle = bg
-    c.fillRect(0, 0, 256, 256)
-    c.strokeStyle = fg
-    c.lineWidth = 2.6
-    for (let i = 0; i < 6; i++)
-      for (let j = 0; j < 6; j++) {
-        c.save()
-        c.translate(((i + 0.5) * 256) / 6, ((j + 0.5) * 256) / 6)
-        for (let k = 0; k < 6; k++) {
-          c.rotate(pi / 3)
-          c.beginPath()
-          c.moveTo(0, 0)
-          c.lineTo(0, 13)
-          c.moveTo(-4, 10)
-          c.lineTo(0, 6)
-          c.lineTo(4, 10)
-          c.stroke()
-        }
-        c.restore()
-      }
-  })
-  return new T.MeshStandardMaterial({ map })
-}
-
-export function paperRibbon({ color }: T.MeshStandardMaterial) {
-  const band = new T.MeshStandardMaterial({ color, roughness: 0.68 })
-  const bow = band.clone()
-  bow.side = T.DoubleSide
-  bow.vertexColors = true
-  return { band, bow }
-}
-
-function paperBow() {
-  // The two edges spread apart and twist as the strip curls back into the knot.
-  const back = new T.CatmullRomCurve3([
-    new T.Vector3(0.02, 0.075, -0.04),
-    new T.Vector3(0.25, 0.205, -0.09),
-    new T.Vector3(0.3, 0.1, -0.065),
-    new T.Vector3(0.21, 0.025, -0.055),
-    new T.Vector3(0.02, 0.025, -0.04),
-  ])
-  const front = new T.CatmullRomCurve3([
-    new T.Vector3(0.02, 0.06, 0.045),
-    new T.Vector3(0.23, 0.125, 0.063),
-    new T.Vector3(0.29, 0.075, 0.085),
-    new T.Vector3(0.2, 0.018, 0.09),
-    new T.Vector3(0.02, 0.025, 0.05),
-  ])
-  const segments = 24
-  const loop = new T.PlaneGeometry(1, 1, 1, segments)
-  for (let i = 0; i <= segments; i++) {
-    loop.attributes.position.setXYZ(2 * i, ...back.getPoint(i / segments).toArray())
-    loop.attributes.position.setXYZ(2 * i + 1, ...front.getPoint(i / segments).toArray())
-  }
-
-  // Arch the tail above the lid and cut a V into its end.
-  const tail = new T.PlaneGeometry(1, 1, 2, 8)
-  const pos = tail.attributes.position
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i)
-    const t = 0.5 - pos.getY(i)
-    const z = t * (x === 0 ? 0.26 : 0.33)
-    const y = 0.004 + 0.026 * Math.sin(pi * z / 0.33)
-    pos.setXYZ(i, x * (0.08 + 0.055 * t), y, z)
-  }
-  tail.rotateY(0.68)
-  const half = mergeGeometries([loop, tail])
-  const strips = mergeGeometries([half, half.clone().scale(-1, 1, 1)])
-  strips.computeVertexNormals()
-  const knot = new RoundedBoxGeometry(0.12, 0.1, 0.16, 2, 0.018).translate(0, 0.041, 0)
-  const bow = mergeGeometries([strips.toNonIndexed(), knot])
-  // Shade the paper where the upper fold shelters the inside of each loop.
-  const points = bow.attributes.position
-  const colours = new T.BufferAttribute(new Float32Array(points.count * 3), 3)
-  for (let i = 0; i < points.count; i++) {
-    const height = T.MathUtils.smoothstep(points.getY(i), 0.02, 0.12)
-    const reach = T.MathUtils.smoothstep(points.getZ(i), 0.09, 0.18)
-    const shade = 0.48 + 0.52 * Math.max(height, reach)
-    colours.setXYZ(i, shade, shade, shade)
-  }
-  bow.setAttribute('color', colours)
-  return bow
-}
-
-const bowGeometry = paperBow()
-
-export function gift(
-  p: T.Group,
-  mat: Finish,
-  ribbon: ReturnType<typeof paperRibbon>,
-  at: Point,
-  w: number,
-  h: number,
-  angle: number,
-  bowZ = 0,
-) {
-  const base = group(p, at)
-  base.rotation.y = angle
-  const d = w * 0.82
-  const shade = contactShadow(base, [0, 0.012, 0], w, d, 'box')
-  const b = group(base)
-  box(b, mat, [w, h, d], [0, h / 2, 0], 0.026)
-  box(b, mat, [w + 0.04, 0.125, d + 0.04], [0, h - 0.045, 0], 0.014)
-  box(b, ribbon.band, [0.135, h + 0.035, d + 0.052], [0, h / 2 + 0.008, 0], 0.009)
-  box(b, ribbon.band, [w + 0.052, h + 0.044, 0.131], [0, h / 2 + 0.009, bowZ], 0.009)
-  batch(b)
-  const bow = mesh(b, bowGeometry, ribbon.bow, [0, h + 0.031, bowZ])
-  bow.scale.setScalar(Math.min(1, w / 0.8))
-  return { base, parcel: b, bow, shade }
-}
-
-function presents(p: T.Group, ivory: T.MeshStandardMaterial, shuffle: RoomShuffle): Toy {
-  const red = wrapping('#9e1824', '#ffbe72')
-  const paper = wrapping('#f6d298', '#a54825')
-  const goldRibbon = paperRibbon(gold)
-  const redRibbon = paperRibbon(ruby)
-  const stack = gift(p, '#1e6556', goldRibbon, [0.61, 0, 1.33], 1.12, 0.72, -0.29)
-  // Tie the bow towards the front to clear the lowest branch.
-  const top = gift(p, '#c3262e', paperRibbon(ivory), [0.55, 0.74, 1.33], 0.59, 0.39, 0.16, 0.135)
-  // Keep the small parcel on the green box as the pair jumps.
-  stack.bow.removeFromParent()
-  stack.parcel.attach(top.base)
-  const gifts = [
-    gift(p, red, goldRibbon, [-0.79, 0, 1.07], 1.16, 0.92, 0.22),
-    gift(p, paper, redRibbon, [-0.21, 0, 1.95], 0.81, 0.66, 0.19),
-    { ...stack, bow: top.bow },
-    gift(p, '#bd162c', goldRibbon, [1.13, 0.023, 2.05], 0.92, 0.51, -0.1),
-    gift(p, paper, redRibbon, [1.39, 0, 0.93], 0.7, 0.99, 0.29),
-  ]
-  shuffle.swap('creamGift', gifts[1].base, 'redGift', gifts[3].base)
-  return {
-    base: group(p, [0.23, -0.31, 1.6]),
-    label: 'Make the presents jump',
-    width: 3.5, height: 1.76, duration: 2.6,
-    pose(t) {
-      gifts.forEach(({ parcel, bow, shade }, i) => {
-        const time = t - i * 0.115
-        const jump = T.MathUtils.clamp((time - 0.07) / 0.28, 0, 1)
-        const lift = 4 * jump * (1 - jump)
-        const squash = pulse(time, 0, 0.1) + pulse(time, 0.32, 0.11)
-        shade.material.opacity = 0.85 - 0.6 * lift
-        shade.scale.setScalar(1 + 0.26 * lift)
-        parcel.position.y = 0.33 * lift
-        parcel.rotation.z = 0.15 * lift * (i % 2 ? -1 : 1)
-        parcel.scale.y = 1 - 0.12 * squash
-        bow.rotation.y = 0.8 * Math.sin(10 * pi * time) * pulse(time, 0, 0.54)
-      })
-    },
-  }
-}
 function cane(p: T.Group, at: Point, angle: number) {
   const b = group(p, at)
   b.rotation.z = angle
@@ -331,7 +175,6 @@ export function tree(
   fir(p)
   cylinder(p, '#4d291c', 0.16, 0.24, 1.67, [0, 0.84, 0])
   shadow(p, [0, 0.017, 0], 5.3, 4.1, 1)
-  const ivory = new T.MeshStandardMaterial({ color: '#fff2d2', metalness: 0.2, roughness: 0.28 })
   for (let i = 0; i < 7; i++) {
     // A separate material per row keeps the room's other lights warm.
     const bulb = lit('#fff8bc').clone()
@@ -400,7 +243,7 @@ export function tree(
   batch(p)
   batch(planets)
   shuffle.swap('gold', pair[0], 'ruby', pair[1])
-  toys.push(presents(p, ivory, shuffle))
+  toys.push(presents(p, shuffle))
   toys.push({
     base: group(topper, [0, -0.43, 0]),
     label: 'Select the tree star three times for a light show',
