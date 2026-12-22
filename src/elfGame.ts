@@ -237,6 +237,7 @@ export function elfGame(scene: T.Scene, redraw: () => void, space: T.Group, shuf
     shuffle.apply([])
     position(home)
     start.focus({ preventScroll: true })
+    start.scrollIntoView({ inline: 'center', block: 'nearest' })
   }
 
   start.onclick = () => level.showModal()
@@ -267,6 +268,7 @@ export function elfGame(scene: T.Scene, redraw: () => void, space: T.Group, shuf
       target.classList.add('marked')
       target.tabIndex = 0
       target.focus({ preventScroll: true })
+      target.scrollIntoView({ inline: 'center', block: 'nearest' })
     }
   }
   target.onclick = () => {
@@ -297,7 +299,7 @@ export function elfGame(scene: T.Scene, redraw: () => void, space: T.Group, shuf
     model.root.scale.setScalar(scale)
     const unit = pixelsPerUnit * scale
     button.style.setProperty('--size', unit.toFixed(1) + 'px')
-    button.style.left = (((1 + centre.x) * innerWidth) / 2).toFixed(1) + 'px'
+    button.style.left = (1 + centre.x) * 50 + '%'
     const y = ((1 - centre.y) * innerHeight) / 2
     button.style.top = y.toFixed(1) + 'px'
     if (at === home) start.style.setProperty('--offset', (y - innerHeight / 2).toFixed(1) + 'px')

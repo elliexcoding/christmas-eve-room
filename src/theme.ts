@@ -131,7 +131,10 @@ export function christmasTheme(
   function fly(camera: T.Camera, seconds: number) {
     if (!flight) return
     const t = Math.max(0, seconds - flight.started)
-    if (t >= flightDuration || motion.matches) return arrive(flight.destination)
+    if (t >= flightDuration || motion.matches) {
+      arrive(flight.destination)
+      return
+    }
     const pose = flightPose(t, flight.destination)
     if (pose.lunar !== cosmic) {
       select(pose.lunar)
@@ -140,16 +143,17 @@ export function christmasTheme(
     winter.position.y = pose.winterY
     surface!.position.y = pose.surfaceY
     effects!.update(pose, camera)
+    return pose.approach
   }
 
   const centre = new T.Vector3()
   const edge = new T.Vector3()
-  function update(camera: T.Camera, seconds: number) {
+  function update(camera: T.PerspectiveCamera, seconds: number) {
     if (!cosmic) snow(seconds)
     centre.set(-2.98, 4.76, -1.17).project(camera)
     edge.set(-2.48, 4.76, -1.17).project(camera)
-    button.style.setProperty('--width', ((edge.x - centre.x) * innerWidth).toFixed(1) + 'px')
-    button.style.left = (((centre.x + 1) * innerWidth) / 2).toFixed(1) + 'px'
+    button.style.setProperty('--width', ((edge.x - centre.x) * camera.aspect * innerHeight).toFixed(1) + 'px')
+    button.style.left = (centre.x + 1) * 50 + '%'
     button.style.top = (((1 - centre.y) * innerHeight) / 2).toFixed(1) + 'px'
     if (button.hidden) button.hidden = false
   }

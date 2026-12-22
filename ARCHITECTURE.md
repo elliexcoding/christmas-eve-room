@@ -17,6 +17,17 @@ Room updates receive **seconds**. Snowball Showdown advances in **milliseconds o
 The room uses a single still frame at time zero under reduced motion.
 A live snowball round still needs time updates.
 
+## Portrait room views
+
+[roomView.ts](src/roomView.ts) sets the canvas width and vertical field of view.
+On screens narrower than four fifths of their height, the close view spans up to 2.5 screen widths.
+The browser scrolls the canvas and the menu together inside `#room-view`.
+Use percentages of the menu width for horizontal button positions. Keep the view buttons and elf controls fixed to the screen.
+
+Scrolling keeps the camera projection and captured camouflage unchanged. **Full room** resizes the canvas.
+Flights centre the view as the camera approaches the window.
+Snowball Showdown switches to the screen width for the journey and garden so aiming still uses screen coordinates.
+
 ## Where to change a feature
 
 | Change | Entry points and responsibilities |

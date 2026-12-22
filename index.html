@@ -9,28 +9,48 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <canvas
-      id="scene"
-      role="img"
-      aria-label="Christmas Eve by the fire. Three stockings hang beneath a wreath. Candles and tree lights glow. Snow falls beneath the northern lights."
-    ></canvas>
-    <nav id="menu-overlay" aria-label="Christmas games and scenery">
-      <button id="elf-start" type="button" aria-label="Play The Naughty Elf" hidden>
-        <span>The Naughty Elf</span>
-      </button>
-      <button id="snow-start" type="button" aria-label="Play Snowball Showdown" hidden>
-        <span>Snowball Showdown</span>
-      </button>
-      <button id="theme-switch" type="button" hidden>
-        <span aria-hidden="true"></span>
-      </button>
-      <section id="elf-controls" aria-label="The Naughty Elf" tabindex="-1" hidden>
-        <strong id="elf-message" role="status"></strong>
-        <button type="button" id="elf-action">Hint</button>
-        <button type="button" id="elf-end">End game</button>
-      </section>
-      <button id="elf-target" class="elf-figure" type="button" aria-label="Found the elf" hidden></button>
-    </nav>
+    <div id="room-view" tabindex="-1">
+      <canvas
+        id="scene"
+        role="img"
+        aria-label="Christmas Eve by the fire. Three stockings hang beneath a wreath. Candles and tree lights glow. Snow falls beneath the northern lights."
+      ></canvas>
+      <nav id="menu-overlay" aria-label="Christmas games and scenery">
+        <button id="elf-start" type="button" aria-label="Play The Naughty Elf" hidden>
+          <span>The Naughty Elf</span>
+        </button>
+        <button id="snow-start" type="button" aria-label="Play Snowball Showdown" hidden>
+          <span>Snowball Showdown</span>
+        </button>
+        <button id="theme-switch" type="button" hidden>
+          <span aria-hidden="true"></span>
+        </button>
+        <section id="elf-controls" aria-label="The Naughty Elf" tabindex="-1" hidden>
+          <strong id="elf-message" role="status"></strong>
+          <button type="button" id="elf-action">Hint</button>
+          <button type="button" id="elf-end">End game</button>
+        </section>
+        <div id="room-views" role="group" aria-label="Room view" hidden>
+          <button type="button" data-position="0">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2-6 8h3l-5 5h3l-4 4h18l-4-4h3l-5-5h3zM12 19v3"/></svg>
+            Tree
+          </button>
+          <button type="button" data-position="0.5">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a8 8 0 0 1-8-8q0-4 4-7 0 3 2 4c3-3 3-6 2-9q8 5 8 12a8 8 0 0 1-8 8ZM12 22q-6-2 0-9 6 7 0 9Z"/></svg>
+            Fire
+          </button>
+          <button type="button" data-position="1">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4h16v16M2 20h20M12 4v16M4 12h16"/></svg>
+            Window
+          </button>
+          <button type="button" id="full-room">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/></svg>
+            Full room
+          </button>
+        </div>
+        <button id="elf-target" class="elf-figure" type="button" aria-label="Found the elf" hidden></button>
+      </nav>
+    </div>
     <button type="button" id="skip-flight" hidden>Skip flight</button>
     <button type="button" id="snow-skip" hidden>Skip animation</button>
     <section id="showdown" aria-label="Snowball Showdown" hidden>

@@ -18,6 +18,7 @@ export function snowballGame(
   renderer: T.WebGLRenderer,
   motion: MediaQueryList,
   redraw: () => void,
+  resize: () => void,
 ) {
   const menu = document.querySelector<HTMLElement>('#menu-overlay')!
   const start = document.querySelector<HTMLButtonElement>('#snow-start')!
@@ -71,6 +72,7 @@ export function snowballGame(
       renderer.domElement.removeAttribute('aria-hidden')
       menu.inert = false
       menu.classList.remove('snow-trip')
+      resize()
       start.focus({ preventScroll: true })
     }
   }
@@ -89,6 +91,7 @@ export function snowballGame(
     garden ??= snowGarden()
     menu.inert = true
     menu.classList.add('snow-trip')
+    resize()
     renderer.domElement.setAttribute('aria-hidden', 'true')
     travel(true)
   }
@@ -248,7 +251,7 @@ export function snowballGame(
   }
 
   const centre = new T.Vector3()
-  function position(camera: T.Camera) {
+  function position(camera: T.PerspectiveCamera) {
     centre.set(0, 4.47, -0.99).project(camera)
     // The projected width can grow without bound as the camera passes the wreath.
     if (journey && Math.abs(centre.x) > 2) {
@@ -259,7 +262,7 @@ export function snowballGame(
     start.style.top = (1 - centre.y) * 50 + '%'
     const x = centre.x
     centre.set(1, 4.47, -0.99).project(camera)
-    start.style.setProperty('--size', (centre.x - x) * innerWidth + 'px')
+    start.style.setProperty('--size', (centre.x - x) * camera.aspect * innerHeight + 'px')
     start.hidden = false
   }
   const animating = () => !!journey || playing() || (outside && !game && !motion.matches)

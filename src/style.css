@@ -8,12 +8,23 @@ body {
     1.1rem Georgia,
     serif;
 }
+#room-view {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+#room-view:has(#menu-overlay[inert]) {
+  overflow: hidden;
+}
 #scene {
   display: block;
-  width: 100vw;
-  height: 100dvh;
+  width: var(--room-width, 100%);
+  height: 100%;
 }
-body::after {
+#room-view::after {
   content: '';
   position: fixed;
   inset: 0;
@@ -33,8 +44,10 @@ body::after {
 
 /* Allow pointer movement through the menu to the room. */
 #menu-overlay {
-  position: fixed;
+  position: absolute;
   inset: 0;
+  width: var(--room-width, 100%);
+  overflow: clip;
   z-index: 1;
   display: grid;
   place-items: center;
@@ -69,6 +82,52 @@ body::after {
   #menu-overlay :is(:disabled, [aria-disabled='true']) {
     cursor: not-allowed;
   }
+}
+
+#room-views:not([hidden]) {
+  position: fixed;
+  z-index: 2;
+  top: max(env(safe-area-inset-top), 3dvh);
+  left: 50%;
+  translate: -50% 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: min(91vw, 25rem);
+  padding: 4px;
+  border: 1px solid #e3b564;
+  border-radius: 16px;
+  background: linear-gradient(#194c40, #082c27);
+  box-shadow: inset 0 0 0 2px #082822, 0 4px 12px #14090877;
+}
+#room-views button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  min-height: 50px;
+  padding: 3px 0;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: #fff0c7;
+  font: bold clamp(13px, 3.6vw, 16px) Georgia, serif;
+  cursor: pointer;
+}
+#room-views svg {
+  width: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#room-views button[aria-pressed="true"] {
+  background: linear-gradient(#ffedb4, #ecb86b);
+  color: #442012;
+  box-shadow: inset 0 0 0 1px #ffdf8e;
+}
+#menu-overlay[inert] #room-views {
+  display: none;
 }
 
 #menu-overlay .toy {
@@ -180,7 +239,11 @@ body::after {
   box-shadow: 0 0 16px 5px #ffb833b0, inset 0 0 10px #ffb833a6;
 }
 #elf-controls:not([hidden]) {
-  position: absolute;
+  position: fixed;
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: 94vw;
   bottom: max(env(safe-area-inset-bottom), 2.5vh);
   display: flex;
   align-items: center;
@@ -223,6 +286,15 @@ body::after {
   }
   #elf-controls strong {
     width: 100%;
+  }
+}
+
+@media (max-height: 600px) and (max-aspect-ratio: 4/5) {
+  #elf-controls:not([hidden]) {
+    bottom: max(env(safe-area-inset-bottom), 1vh);
+    padding-block: 0.3em;
+    gap: 0.25em;
+    font-size: 14px;
   }
 }
 
@@ -469,7 +541,7 @@ body::after {
   display: none;
 }
 @media (max-width: 480px) {
-  #theme-switch {
+  #menu-overlay:has(#full-room[aria-pressed="true"]) #theme-switch {
     transform: translate(-50%, -72%);
   }
 }
