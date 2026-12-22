@@ -58,7 +58,7 @@ const shuffle = roomShuffle(redrawShadows)
 const builders: Record<string, (root: T.Group) => Update | void> = {
   room: (root) => room(root, theme.wall),
   hearth: (root) => hearth(root, shuffle),
-  tree: (root) => tree(root, theme.space, toys, shuffle),
+  tree: (root) => tree(root, theme.space, toys, shuffle, scene.environment),
   furniture: (root) => furniture(root, toys),
   decorations: (root) => decorations(root, toys, shuffle, theme.space),
 }

@@ -21,33 +21,12 @@ import {
   type Finish,
   type Point,
 } from './model'
-import { light, star } from './festive'
+import { light } from './festive'
+import { fir } from './fir'
 import { treeLightShow } from './treeLights'
 import type { RoomShuffle } from './shuffle'
 import { pulse, type Toy } from './toys'
 
-// Each skirt curves down into a ring of overlapping branch tips.
-function branches(p: T.Group, y: number, r: number, h: number, index: number) {
-  const geo = new T.CylinderGeometry(0.045, r, h, 96, 12, true)
-  const pos = geo.attributes.position
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i),
-      z = pos.getZ(i),
-      t = 0.5 - pos.getY(i) / h
-    const a = Math.atan2(z, x) + index * 1.72
-    const lobe = Math.cos(a * (16 - index)) * 0.5 + 0.5
-    const edge = t ** 3
-    const scale = 0.84 + 0.16 * t + (0.13 * lobe - 0.065 + 0.03 * Math.cos(a * 7)) * edge
-    pos.setXYZ(i, x * scale, pos.getY(i) + edge * (0.16 - 0.29 * lobe) * Math.sqrt(r), z * scale)
-  }
-  geo.computeVertexNormals()
-  const mat = new T.MeshStandardMaterial({
-    color: ['#07503b', '#0b583e', '#116341'][index % 3],
-    side: T.DoubleSide,
-  })
-  mesh(p, geo, mat, [0, y + h / 2, 0])
-  cylinder(p, '#063124', r * 0.98, 0.02, 0.175, [0, y - 0.047, 0], 48)
-}
 function wrapping(bg: string, fg: string) {
   const map = texture(256, 256, (c) => {
     c.fillStyle = bg
@@ -217,7 +196,124 @@ function cane(p: T.Group, at: Point, angle: number) {
     band.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), v)
   }
 }
-export function tree(root: T.Group, space: T.Group, toys: Toy[], shuffle: RoomShuffle) {
+
+// The camera looks towards the centre of the room from the right of the tree.
+const facing = 0.32
+
+function paintedGlass(base: string, pattern: string) {
+  const map = texture(512, 256, c => {
+    c.fillStyle = base
+    c.fillRect(0, 0, 512, 256)
+    c.fillStyle = pattern
+    c.strokeStyle = pattern
+    c.lineWidth = 3
+    for (const y of [82, 90, 166, 174]) c.fillRect(0, y, 512, 2)
+    for (let x = 0; x <= 512; x += 64) {
+      c.save()
+      c.translate(x, 128)
+      if (x % 128 === 0) {
+        for (let i = 0; i < 6; i++) {
+          c.rotate(pi / 3)
+          c.beginPath()
+          c.moveTo(0, 0)
+          c.lineTo(0, 30)
+          c.moveTo(-8, 22)
+          c.lineTo(0, 15)
+          c.lineTo(8, 22)
+          c.stroke()
+        }
+      } else {
+        c.rotate(pi / 4)
+        c.fillRect(-6, -6, 12, 12)
+      }
+      c.restore()
+    }
+  })
+  return new T.MeshStandardMaterial({ map, metalness: 0.24, roughness: 0.16, envMapIntensity: 0.36 })
+}
+
+function bauble(p: T.Group, finish: T.Material, size: number, angle: number) {
+  ball(p, finish, size, [0, 0, 0]).rotation.y = facing
+  cylinder(p, brass, 0.031, 0.044, 0.047, [0, size, 0], 12)
+  mesh(p, new T.TorusGeometry(0.028, 0.006, 5, 14), gold, [0, size + 0.04, 0])
+  line(p, brass, 0.005, [
+    [0, size + 0.066, 0],
+    [-Math.sin(angle) * 0.13, size + 0.11, -Math.cos(angle) * 0.13],
+    [-Math.sin(angle) * 0.28, size + 0.13, -Math.cos(angle) * 0.28],
+  ])
+}
+
+function glint(halo: HTMLCanvasElement) {
+  return texture(128, 128, c => {
+    c.drawImage(halo, 0, 0)
+    const shine = c.createRadialGradient(64, 64, 6, 64, 64, 39)
+    shine.addColorStop(0, '#fff')
+    shine.addColorStop(1, '#ffffff00')
+    c.fillStyle = shine
+    c.fill(new Path2D('M64 25 C65 61 67 63 98 64 C67 65 65 67 64 103 C63 67 61 65 30 64 C61 63 63 61 64 25'))
+  })
+}
+
+function treeStar(p: T.Group, envMap: T.Texture | null) {
+  const topper = group(p, [0, 5.075, 0.038])
+  topper.rotation.y = facing - 0.14
+  const metal = new T.MeshStandardMaterial({
+    color: '#ffcf70', metalness: 0.78, roughness: 0.22, envMap, envMapIntensity: 0.64,
+  })
+
+  // Two pressed halves meet at a narrow rolled edge. Each fold has its own normal.
+  const vertices: number[] = []
+  const centres: number[] = []
+  function corner(i: number, scale: number, depth: number): Point {
+    const angle = pi / 2 + i * pi / 5
+    const radius = (i % 2 ? 0.155 : 0.34) * scale
+    return [Math.cos(angle) * radius, Math.sin(angle) * radius, depth]
+  }
+  for (let i = 0; i < 10; i++) {
+    const j = (i + 1) % 10
+    for (const side of [1, -1]) {
+      const a = side === 1 ? i : j
+      const b = side === 1 ? j : i
+      const left = corner(a, 0.91, side * 0.009)
+      const right = corner(b, 0.91, side * 0.009)
+      const rimA = corner(a, 0.965, side * 0.013)
+      const rimB = corner(b, 0.965, side * 0.013)
+      const edge = corner(a, 1, 0)
+      centres.push(vertices.length / 3)
+      vertices.push(0, 0, side * 0.13, ...left, ...right)
+      vertices.push(...left, ...rimA, ...right, ...rimA, ...rimB, ...right)
+      vertices.push(...rimA, ...edge, ...rimB, ...edge, ...corner(b, 1, 0), ...rimB)
+    }
+  }
+  const shell = new T.BufferGeometry()
+  shell.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
+  shell.computeVertexNormals()
+  // Soften the crown where the folds meet, keeping the outer creases sharp.
+  const normals = shell.attributes.normal
+  for (const i of centres) normals.setZ(i, normals.getZ(i) * 1.42)
+  shell.normalizeNormals()
+  mesh(topper, shell, metal, [0, 0, 0])
+
+  // The wire socket widens around the tip of the fir.
+  cylinder(topper, brass, 0.018, 0.024, 0.09, [0, -0.164, -0.02])
+  const coil: Point[] = []
+  for (let i = 0; i <= 60; i++) {
+    const t = i / 60
+    const radius = 0.025 + 0.053 * t
+    const angle = t * 10 * pi
+    coil.push([radius * Math.cos(angle), -0.193 - 0.21 * t, radius * Math.sin(angle) - 0.02 - 0.018 * t])
+  }
+  line(topper, brass, 0.009, coil)
+  return topper
+}
+
+export function tree(
+  root: T.Group,
+  space: T.Group,
+  toys: Toy[],
+  shuffle: RoomShuffle,
+  environment: T.Texture | null,
+) {
   const p = group(root, [-3.94, 0, 0.19])
   const planets = group(space, p.position.toArray())
   const ornaments = group(root, p.position.toArray())
@@ -225,8 +321,11 @@ export function tree(root: T.Group, space: T.Group, toys: Toy[], shuffle: RoomSh
   const colours = ['#67e9ff', '#ec9dff', '#8f98ff', '#64ffcb'].map(
     (color) => new T.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.3 }),
   )
+  const glass = [paintedGlass('#c20b29', '#ffe596'), gold, paintedGlass('#fff0c9', '#ba2630'), ruby, gold]
   const rnd = randomSource(25)
   const rows = []
+  let sparkle: T.Texture | undefined
+  fir(p)
   cylinder(p, '#4d291c', 0.16, 0.24, 1.67, [0, 0.84, 0])
   shadow(p, [0, 0.017, 0], 5.3, 4.1, 1)
   const ivory = new T.MeshStandardMaterial({ color: '#fff2d2', metalness: 0.2, roughness: 0.28 })
@@ -236,42 +335,53 @@ export function tree(root: T.Group, space: T.Group, toys: Toy[], shuffle: RoomSh
     const halos: T.SpriteMaterial[] = []
     rows.push({ bulb, halos })
     const r = 1.68 - i * 0.214,
-      y = 0.71 + i * 0.558,
-      h = i === 6 ? 0.72 : 1.53 - i * 0.102
-    branches(p, y, r, h, i)
+      y = 0.71 + i * 0.558
     const cord: Point[] = []
     for (let j = 0; j < 81; j++) {
       const a = (pi * 2 * j) / 80,
         dy = 0.16 + 0.12 * Math.sin(4 * a + i * 2.6)
-      const radius = r * (1 - dy / h) + 0.062
+      const radius = r - dy * 0.38 - (i === 0 ? 0.23 : 0.015)
       const pt: Point = [Math.sin(a) * radius, y + dy, Math.cos(a) * radius]
       cord.push(pt)
-      if (j % (i < 3 ? 2 : 4) === 0 && Math.cos(a) > -0.55) {
-        halos.push(light(p, pt, 0.033 + rnd() * 0.012, bulb).material)
+      if (j < 80 && j % (i < 4 ? 2 : 4) === 0 && Math.cos(a) > -0.55) {
+        const halo = light(p, pt, 0.024 + rnd() * 0.013, bulb)
+        if ((j + i * 3) % 13 === 0 && halo.material.map?.image instanceof HTMLCanvasElement) {
+          sparkle ??= glint(halo.material.map.image)
+          halo.material.map = sparkle
+          halo.scale.multiplyScalar(1.12)
+        }
+        halos.push(halo.material)
       }
     }
-    line(p, '#b47826', 0.011, cord)
+    line(p, '#96622b', 0.007, cord)
+    for (let j = 0; j < r * 6; j++) {
+      const a = facing + (j / (r * 6) - 0.5) * 2.85
+      const dy = 0.29 + rnd() * 0.24
+      const radius = r - dy * 0.38 - rnd() * 0.065
+      const at: Point = [Math.sin(a) * radius, y + dy, Math.cos(a) * radius]
+      ball(p, bulb, 0.012 + rnd() * 0.011, at)
+    }
+    if (i === 0) continue
     const n = Math.round(r * 5.7)
     for (let j = 0; j < n; j++) {
-      const a = -1.45 + ((j + rnd() * 0.5) * 3.3) / n
-      const dy = 0.185 + rnd() * 0.163
-      const radius = r * (1 - dy / h) + 0.134
+      const a = facing + 1.12 * Math.asin(2 * (j + 0.39 + rnd() * 0.22) / n - 1)
+      // Leave the elf's face clear between the two right-hand baubles.
+      const lift = i === 3 && j === 4 ? 0.13 : 0
+      const dy = 0.253 + rnd() * 0.21 + lift
+      const radius = r - dy * 0.38 + 0.032
       const at: Point = [Math.sin(a) * radius, y + dy, Math.cos(a) * radius]
-      if (j % 4 === 1 && i < 5) {
+      if (j === (i % 2 ? 1 : n - 2) && i < 5) {
         cane(p, at, rnd() - 0.5)
         continue
       }
-      const size = 0.095 + rnd() * 0.06
-      const finish = [ruby, gold, ivory, ruby, gold][(j + i * 2) % 5]
-      // These two branches have no planet overlay in the space theme.
-      if (j === 2 && (i === 1 || i === 3)) {
-        const bauble = group(ornaments, at)
-        ball(bauble, finish, size, [0, 0, 0])
-        cylinder(bauble, brass, 0.034, 0.04, 0.05, [0, size, 0], 10)
-        pair.push(bauble)
+      const size = 0.099 + rnd() * 0.052
+      const movable = j === 2 && (i === 1 || i === 3)
+      const ornament = group(movable ? ornaments : p, at)
+      bauble(ornament, glass[(j + i * 2) % 5], size, a)
+      if (movable) {
+        pair.push(ornament)
         continue
       }
-      ball(p, finish, size, at)
       if ((j + i) % 2 === 0) {
         const planet = group(planets, at)
         planet.rotation.z = i % 2 ? 0.38 : -0.39
@@ -279,12 +389,11 @@ export function tree(root: T.Group, space: T.Group, toys: Toy[], shuffle: RoomSh
         mesh(planet, new T.TorusGeometry(size * 1.56, 0.015, 8, 36), lit('#ffdd87'), [0, 0, 0])
           .rotation.x = 1.23
       }
-      cylinder(p, brass, 0.034, 0.04, 0.05, [at[0], at[1] + size, at[2]], 10)
     }
   }
-  const topper = star(p, [0, 5.01, 0])
-  place(p, new T.PointLight(0xffab43, 3.55, 4.4), [0.29, 2.02, 1.82])
-  place(p, new T.PointLight(0xffba51, 1.76, 2.75), [0, 4.92, 0.48])
+  const topper = treeStar(p, environment)
+  place(p, new T.PointLight(0xffbd73, 3.1, 4.4), [0.29, 2.08, 2.51])
+  place(p, new T.PointLight(0xffcc72, 1.52, 2.75), [0, 4.92, 0.82])
   batch(p)
   batch(planets)
   shuffle.swap('gold', pair[0], 'ruby', pair[1])
