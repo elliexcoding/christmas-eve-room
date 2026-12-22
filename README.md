@@ -16,6 +16,7 @@ pnpm run dev
 ```
 
 Open the address that Vite prints. Move the pointer to change the viewpoint slightly.
+The northern lights move slowly behind the moon in the winter window.
 Reduced motion stops idle animation and camera movement. The snowball clock still runs during play.
 
 Run `pnpm test` for the Node.js tests.

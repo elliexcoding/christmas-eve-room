@@ -37,7 +37,7 @@ function snowfield(root: T.Group) {
 export function landscape(root: T.Group) {
   // The background fills the opening even at the ends of the camera movement.
   const p = group(root, [4.85, 3.25, -2.8])
-  winterSky(p)
+  const aurora = winterSky(p)
   snowfield(p)
   const smoke = winterCottage(p)
   snowyFirs(p)
@@ -80,6 +80,7 @@ export function landscape(root: T.Group) {
     [0, 0, 0],
   )
   return (t: number) => {
+    aurora(t)
     smoke(t)
     const progress = flight(t)
     sleigh.visible = progress !== undefined
