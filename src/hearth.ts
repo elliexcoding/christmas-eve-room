@@ -18,7 +18,8 @@ import {
   type Point,
 } from './model'
 import type { RoomShuffle } from './shuffle'
-import { candlelight, candles, greenery, stockings, wreath } from './festive'
+import { candlelight, candles, stockings } from './festive'
+import { mantelGreenery } from './greenery'
 
 function sandstone() {
   const map = texture(512, 512, c => {
@@ -279,13 +280,7 @@ export function hearth(root: T.Group, shuffle: RoomShuffle) {
   const socks = stockings(root)
   for (const sock of socks) batch(sock)
   shuffle.swap('greenSock', socks[1], 'redSock', socks[2])
-  wreath(fixed)
-  greenery(
-    fixed,
-    (t): Point => [4.5 * t - 2.25, 3.099 - 0.17 * Math.sin(t * 3 * pi) ** 2, 0.602],
-    104,
-    0.155,
-  )
+  mantelGreenery(fixed)
   const lights = [-1.63, 1.63].map((x) => candles(fixed, x, 3.12, 0.04))
   batch(fixed)
   const updateCandles = lights.map(candlelight)

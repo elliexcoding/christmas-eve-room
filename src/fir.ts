@@ -1,7 +1,6 @@
 import * as T from 'three'
 import { cylinder, mesh, pi, randomSource, texture } from './model'
 
-// Each curved spray shares this cut-out. The needles taper to a fine point at the edge.
 function needles(c: CanvasRenderingContext2D) {
   const random = randomSource(197)
   function twig(x: number, y: number, angle: number, length: number) {
@@ -34,6 +33,8 @@ function needles(c: CanvasRenderingContext2D) {
   }
   twig(256, 0, 0, 469)
 }
+
+export const firNeedles = texture(512, 512, needles)
 
 export function fir(p: T.Group) {
   const random = randomSource(516)
@@ -96,9 +97,8 @@ export function fir(p: T.Group) {
   geometry.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2))
   geometry.setIndex(indices)
   geometry.computeVertexNormals()
-  const map = texture(512, 512, needles)
   const foliage = new T.MeshStandardMaterial({
-    map, emissiveMap: map, emissive: 0x303c37,
+    map: firNeedles, emissiveMap: firNeedles, emissive: 0x303c37,
     side: T.DoubleSide, alphaTest: 0.26, vertexColors: true,
   })
   const branches = mesh(p, geometry, foliage, [0, 0, 0])

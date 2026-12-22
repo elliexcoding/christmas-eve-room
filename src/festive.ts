@@ -5,14 +5,12 @@ import {
   brass,
   cylinder,
   glow,
-  gold,
   group,
   line,
   lit,
   mesh,
   pi,
   place,
-  randomSource,
   relief,
   ruby,
   type Point,
@@ -130,46 +128,7 @@ export function bow(p: T.Group, at: Point, size: number) {
   }
   box(b, ruby, [0.29, 0.28, 0.26], [0, 0.02, 0.096], 0.085)
 }
-// A sprig has a central stem and pairs of tapered leaves.
-export function greenery(
-  p: T.Group,
-  path: (t: number) => Point,
-  count: number,
-  width: number,
-  closed = false,
-) {
-  const rnd = randomSource(count)
-  const greens = ['#073827', '#145433', '#277344', '#378046', '#114733']
-  const stem = Array.from({ length: count }, (_, i) => path(i / count))
-  line(p, greens[0], width * 0.53, stem, closed)
-  const leaf = new T.SphereGeometry(1, 7, 5)
-  for (let i = 0; i < count; i++) {
-    const [x, y, z] = stem[i]
-    const next = path((i + 1) / count)
-    const angle = Math.atan2(next[1] - y, next[0] - x)
-    for (let j = 0; j < 9; j++) {
-      const a = angle + (rnd() - 0.5) * 2.9
-      const r = width * (0.55 + rnd() * 0.56)
-      const m = mesh(p, leaf, greens[Math.floor(rnd() * greens.length)], [
-        x + Math.cos(a) * r * 0.64,
-        y + Math.sin(a) * r * 0.64,
-        z + width * rnd() * 0.94,
-      ])
-      m.scale.set(r, r * 0.25, r * 0.21)
-      m.rotation.z = a
-    }
-    if (i % 4 === 0) {
-      ball(p, i % 12 === 0 ? gold : ruby, width * 0.39, [x, y, z + width * 1.09])
-    } else if (i % 3 === 0)
-      light(p, [x + width * (rnd() - 0.5), y + width * (rnd() - 0.5), z + width * 1.17], 0.029)
-  }
-}
-export function wreath(root: T.Object3D) {
-  const p = group(root, [0, 4.47, -0.99])
-  greenery(p, (t) => [0.848 * Math.cos(t * 2 * pi), 0.848 * Math.sin(t * 2 * pi), 0], 100, 0.26, true)
-  bow(p, [0, -0.74, 0.37], 0.74)
-  return p
-}
+
 export function stockings(root: T.Group) {
   const sock = new T.Shape()
   sock.moveTo(-0.19, 0)
