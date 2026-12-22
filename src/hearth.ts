@@ -20,12 +20,58 @@ import {
 import type { RoomShuffle } from './shuffle'
 import { candlelight, candles, greenery, stockings, wreath } from './festive'
 
+function sandstone() {
+  const map = texture(512, 512, c => {
+    const random = randomSource(483)
+    c.fillStyle = '#ece8e4'
+    c.fillRect(0, 0, 512, 512)
+    // Fine sediment layers, with occasional darker mineral flecks.
+    for (let i = 0; i < 860; i++) {
+      const x = random() * 592 - 80
+      const y = random() * 512
+      const length = 6 + random() * 74
+      c.strokeStyle = random() < 0.5 ? '#643b200e' : '#ffffff55'
+      c.lineWidth = 1 + random() ** 2 * 12
+      c.beginPath()
+      c.moveTo(x, y)
+      c.quadraticCurveTo(x + length * 0.5, y + random() * 9 - 4, x + length, y + random() * 14 - 7)
+      c.stroke()
+    }
+    for (let i = 0; i < 16500; i++) {
+      const size = 0.5 + random() ** 6 * 3.4
+      c.fillStyle = random() < 0.5 ? '#613c2c40' : '#ffffffbb'
+      c.fillRect(random() * 512, random() * 512, size * 1.15, size)
+    }
+  })
+  map.wrapS = map.wrapT = T.MirroredRepeatWrapping
+  return new T.MeshStandardMaterial({ map, bumpMap: map, bumpScale: 0.008, roughness: 0.84, vertexColors: true })
+}
+
 function masonry(root: T.Group) {
   const rand = randomSource(57)
-  const stone = () => ['#ae7960', '#bc8263', '#c59270', '#a26a52', '#b17a5b'][Math.floor(rand() * 5)]
+  const stone = sandstone()
+  const palette = ['#ae7960', '#bc8263', '#c59270', '#a26a52', '#b17a5b']
+  const offset = randomSource(54)
+  function finishStone(piece: T.Mesh) {
+    const colour = new T.Color(palette[Math.floor(rand() * palette.length)]).multiplyScalar(1.25)
+    const { position, uv } = piece.geometry.attributes
+    const tint = new T.BufferAttribute(new Float32Array(position.count * 3), 3)
+    // Keep the grain continuous across bevels and the same size on the arch and hearth.
+    const u = offset() * 2
+    const v = offset() * 2
+    for (let i = 0; i < position.count; i++) {
+      const z = position.getZ(i)
+      uv.setXY(i, u + position.getX(i) + 0.61 * z, v + position.getY(i) + 0.33 * z)
+      tint.setXYZ(i, colour.r, colour.g, colour.b)
+    }
+    piece.geometry.setAttribute('color', tint)
+  }
+  function block(size: Point, at: Point, radius: number) {
+    finishStone(box(root, stone, size, at, radius))
+  }
   shadow(root, [0, 0.018, 0], 7.4, 3.9, 0.99)
   box(root, '#643927', [4.59, 0.22, 2.39], [0, 0.11, -0.11], 0.045)
-  for (let i = -2; i <= 2; i++) box(root, stone(), [0.93, 0.15, 2.52], [i * 0.94, 0.27, -0.1], 0.025)
+  for (let i = -2; i <= 2; i++) block([0.93, 0.15, 2.52], [i * 0.94, 0.27, -0.1], 0.025)
   box(root, '#251315', [3.92, 2.49, 0.2], [0, 1.55, -1.1])
   for (let j = 0; j < 8; j++)
     for (let i = -2; i <= 2; i++) {
@@ -41,20 +87,18 @@ function masonry(root: T.Group) {
     box(root, '#633929', [0.73, 2.4, 1.22], [s * 1.68, 1.53, -0.52])
     for (let j = 0; j < 6; j++) {
       const w = j % 2 ? 0.51 : 0.31
-      box(root, stone(), [w - 0.015, 0.38, 1.39], [s * (2.065 - w / 2), 0.535 + j * 0.405, -0.53], 0.029)
-      box(
-        root,
-        stone(),
+      block([w - 0.015, 0.38, 1.39], [s * (2.065 - w / 2), 0.535 + j * 0.405, -0.53], 0.029)
+      block(
         [0.76 - w, 0.38, 1.39],
         [s * (1.28 + (0.76 - w) / 2), 0.535 + j * 0.405, -0.53],
         0.029,
       )
     }
     for (let i = 0; i < 3; i++)
-      box(root, stone(), [0.41, 0.35, 1.34], [s * 1.371, 0.52 + 0.37 * i, -0.417], 0.026)
+      block([0.41, 0.35, 1.34], [s * 1.371, 0.52 + 0.37 * i, -0.417], 0.026)
   }
   box(root, '#643b2f', [3.27, 0.84, 1.26], [0, 2.34, -0.54])
-  for (let i = -2; i <= 2; i++) box(root, stone(), [0.584, 0.45, 1.35], [i * 0.604, 2.51, -0.53], 0.03)
+  for (let i = -2; i <= 2; i++) block([0.584, 0.45, 1.35], [i * 0.604, 2.51, -0.53], 0.03)
   // Each stone follows the elliptical arch of the firebox.
   const point = (a: number, outer: boolean): [number, number] => [
     Math.cos(a) * (outer ? 1.57 : 1.17),
@@ -69,7 +113,7 @@ function masonry(root: T.Group) {
     wedge.lineTo(...point(b, true))
     wedge.lineTo(...point(a, true))
     wedge.closePath()
-    relief(root, stone(), wedge, 1.24, [0, 0, -0.98], 0.009)
+    finishStone(relief(root, stone, wedge, 1.24, [0, 0, -0.98], 0.009))
   }
   for (const [y, w, h, d, col] of [
     [2.74, 4.28, 0.15, 1.71, '#492017'],
@@ -79,7 +123,41 @@ function masonry(root: T.Group) {
     box(root, col, [w, h, d], [0, y, -0.34], 0.033)
   box(root, brass, [4.5, 0.024, 0.03], [0, 2.926, 0.59])
 }
+
+function endGrain() {
+  const map = texture(128, 128, c => {
+    const random = randomSource(125)
+    c.fillStyle = '#ca7940'
+    c.fillRect(0, 0, 128, 128)
+    c.translate(60, 68)
+    for (let r = 4; r < 74; r += 4 + random() * 6) {
+      c.lineWidth = 1.6 + random() * 2.8
+      c.strokeStyle = '#592712ca'
+      c.beginPath()
+      for (let i = 0; i <= 72; i++) {
+        const a = i * pi / 36
+        const radius = r * (1 + 0.05 * Math.sin(3 * a) + 0.033 * Math.cos(5 * a)) + random()
+        c.lineTo(radius * Math.cos(a), radius * Math.sin(a))
+      }
+      c.stroke()
+    }
+    c.fillStyle = '#331815'
+    for (let i = 0; i < 6; i++) {
+      c.rotate(0.6 + random() * 0.9)
+      c.beginPath()
+      c.moveTo(74, -4)
+      c.lineTo(47, -2)
+      c.lineTo(13 + random() * 32, 4)
+      c.lineTo(48, 1)
+      c.lineTo(74, 5)
+      c.fill()
+    }
+  })
+  return new T.MeshStandardMaterial({ map, roughness: 0.9 })
+}
+
 function logs(p: T.Group) {
+  const cut = endGrain()
   const rnd = randomSource(92)
   box(p, '#301516', [2.32, 0.08, 1.5], [0, 0.365, -0.37], 0.019)
   for (let i = 0; i < 80; i++) {
@@ -106,18 +184,14 @@ function logs(p: T.Group) {
     b.scale.set(0.85, lengthScale, 0.85)
     cylinder(b, '#401913', 0.122, 0.142, 1.68, [0, 0, 0], 12)
     for (const s of [-1, 1]) {
-      for (let k = 0; k < 5; k++)
-        cylinder(b, k % 2 ? '#69351c' : '#af6133', 0.12 - 0.024 * k, 0.12 - 0.024 * k, 0.01, [
-          0,
-          s * (0.841 + k * 0.004),
-          0,
-        ])
+      const end = mesh(b, new T.CircleGeometry(s > 0 ? 0.109 : 0.128, 24), cut, [0, s * 0.841, 0])
+      end.rotation.set(-s * pi / 2, 0, yaw * 3)
     }
     for (let j = 0; j < 8; j++) {
       const a = (j * pi) / 4
       cylinder(
         b,
-        j === 1 ? '#b8370c' : '#2a1414',
+        j === 1 ? '#753018' : '#2a1414',
         0.019,
         0.015,
         1.55,
