@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { drawSleigh, sleighFlight } from './sleigh'
+import { drawSleigh, sleighFlight, sleighFrame, sleighSheet } from './sleigh'
 import {
   ball,
   box,
@@ -81,10 +81,13 @@ export function landscape(root: T.Group) {
   ball(p, snow, 1, [-0.6, -2.52, 0.46], [4, 1.14, 0.32])
   batch(p)
   const flight = sleighFlight()
+  const { columns, rows, width, height } = sleighSheet
+  const silhouettes = texture(width * columns, height * rows, drawSleigh)
+  silhouettes.repeat.set(1 / columns, 1 / rows)
   const sleigh = mesh(
     p,
-    new T.PlaneGeometry(1.9, 0.62),
-    new T.MeshBasicMaterial({ map: texture(760, 248, drawSleigh), transparent: true, depthWrite: false }),
+    new T.PlaneGeometry(width / 200, height / 200),
+    new T.MeshBasicMaterial({ map: silhouettes, transparent: true, depthWrite: false }),
     [0, 0, -1.72],
   )
   sleigh.visible = false
@@ -115,6 +118,8 @@ export function landscape(root: T.Group) {
     const progress = flight(t)
     sleigh.visible = progress !== undefined
     if (progress !== undefined) {
+      const frame = sleighFrame(progress)
+      silhouettes.offset.set((frame % columns) / columns, 1 - (Math.floor(frame / columns) + 1) / rows)
       // Start and finish behind the wall, with a shallow arc across the moon.
       sleigh.position.x = -2.7 + 6.5 * progress
       sleigh.position.y = 0.88 + 0.38 * Math.sin(pi * progress)
