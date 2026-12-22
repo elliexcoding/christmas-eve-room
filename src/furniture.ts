@@ -14,6 +14,7 @@ import {
   randomSource,
   shadow,
   texture,
+  type Point,
 } from './model'
 import { candle, candlelight } from './festive'
 import { pulse, type Toy } from './toys'
@@ -80,40 +81,87 @@ function bookcase(root: T.Group): Toy {
   }
 }
 
-function readingLamp(root: T.Group) {
-  const p = group(root, [5.55, 0, 0.04])
-  shadow(p, [0, 0.02, 0], 1.3, 1.04)
-  cylinder(p, brass, 0.29, 0.36, 0.09, [0, 0.05, 0])
-  cylinder(p, brass, 0.038, 0.05, 2.79, [0, 1.46, 0])
-  for (const y of [0.17, 2.62, 3.65]) ball(p, brass, 0.076, [0, y, 0], [1, 1.5, 1])
-  const folds = 36
-  const shade = new T.CylinderGeometry(0.34, 0.59, 0.81, folds * 2, 1, true)
-  const vertices = shade.attributes.position
-  for (let i = 0; i < vertices.count; i++) {
-    const column = i % (folds * 2 + 1)
-    const pleat = column % 2 ? 0.94 : 1
-    vertices.setX(i, vertices.getX(i) * pleat)
-    vertices.setZ(i, vertices.getZ(i) * pleat)
-  }
-  const map = texture(64, 128, (c) => {
-    const light = c.createLinearGradient(0, 0, 0, 128)
-    light.addColorStop(0, '#cf7936')
-    light.addColorStop(0.64, '#fff1ab')
-    light.addColorStop(1, '#ffc565')
+function linenShade() {
+  const map = texture(1024, 256, (c) => {
+    const random = randomSource(1312)
+    const light = c.createLinearGradient(0, 0, 0, 256)
+    light.addColorStop(0, '#dbad78')
+    light.addColorStop(0.18, '#ffe1aa')
+    light.addColorStop(0.55, '#fff7d8')
+    light.addColorStop(0.86, '#ffe7ab')
+    light.addColorStop(1, '#fbd391')
     c.fillStyle = light
-    c.fillRect(0, 0, 64, 128)
-    c.fillStyle = '#a9491340'
-    c.fillRect(0, 0, 32, 128)
+    c.fillRect(0, 0, 1024, 256)
+
+    // Darken the edges where the viewer looks through the linen at an angle.
+    const sides = c.createLinearGradient(0, 0, 1024, 0)
+    for (const x of [0, 0.25, 0.5, 0.75, 1]) {
+      sides.addColorStop(x, x === 0.5 ? '#a65b2400' : '#a65b2460')
+    }
+    c.fillStyle = sides
+    c.fillRect(0, 0, 1024, 256)
+    for (let i = 0; i < 4600; i++) {
+      c.fillStyle = random() < 0.5 ? '#98552714' : '#fffbea35'
+      const length = 4 + random() * 64
+      c.fillRect(random() * 1088 - 64, random() * 320 - 64, i % 2 ? 1 : length, i % 2 ? length : 1)
+    }
+    c.fillStyle = '#b46b343d'
+    for (const y of [0, 248]) c.fillRect(0, y, 1024, 8)
   })
-  map.wrapS = T.RepeatWrapping
-  map.repeat.x = folds
-  const linen = new T.MeshBasicMaterial({ map, side: T.DoubleSide })
-  mesh(p, shade, linen, [0, 3.2, 0])
-  for (const [r, y] of [[0.33, 3.605], [0.576, 2.795]]) {
-    mesh(p, new T.TorusGeometry(r, 0.022, 8, 48), brass, [0, y, 0]).rotation.x = pi / 2
+  return new T.MeshBasicMaterial({ map, side: T.DoubleSide })
+}
+
+function lampOak() {
+  const grain = texture(64, 256, (c) => {
+    const random = randomSource(804)
+    const stain = c.createLinearGradient(0, 0, 0, 256)
+    stain.addColorStop(0, '#784326')
+    stain.addColorStop(0.25, '#b67946')
+    stain.addColorStop(1, '#d8a56b')
+    c.fillStyle = stain
+    c.fillRect(0, 0, 64, 256)
+    for (let x = 0; x < 64; x++) {
+      c.strokeStyle = random() < 0.5 ? '#58260734' : '#ffcd8529'
+      c.beginPath()
+      c.moveTo(x, 0)
+      c.quadraticCurveTo(x + 4 * random(), 60, x, 256)
+      c.stroke()
+    }
+  })
+  return new T.MeshStandardMaterial({ map: grain, roughness: 0.72 })
+}
+
+function readingLamp(root: T.Group) {
+  const p = group(root, [5.38, 0, -0.12])
+  shadow(p, [0, 0.02, 0], 1.3, 1.04)
+  const oak = lampOak()
+  const stand = group(p)
+  stand.rotation.y = -0.43
+  for (let i = 0; i < 3; i++) {
+    const joint = group(stand, [0, 2.64, 0])
+    joint.rotation.y = pi + i * 2 * pi / 3
+    const leg = group(joint, [0, 0, 0.061])
+    leg.rotation.x = -0.185
+    cylinder(leg, oak, 0.048, 0.035, 2.64, [0, -1.32, 0])
+    cylinder(leg, brass, 0.036, 0.035, 0.06, [0, -2.65, 0])
+  }
+  const bronze = new T.MeshStandardMaterial({ color: '#9c652e', metalness: 0.68, roughness: 0.39 })
+  cylinder(p, bronze, 0.119, 0.119, 0.085, [0, 2.646, 0])
+  cylinder(p, bronze, 0.065, 0.078, 0.16, [0, 2.768, 0])
+  cylinder(stand, '#795135', 0.005, 0.005, 0.375, [0.298, 2.626, 0.12], 8)
+  cylinder(stand, brass, 0.016, 0.016, 0.029, [0.298, 2.443, 0.12])
+  ball(stand, oak, 0.033, [0.298, 2.396, 0.12], [1, 1.38, 1])
+
+  const bottom = 2.795
+  const top = 3.49
+  const shade = new T.CylinderGeometry(0.555, 0.605, top - bottom, 80, 1, true)
+  mesh(stand, shade, linenShade(), [0, (top + bottom) / 2, 0]).rotation.y = pi
+  const binding = new T.MeshBasicMaterial({ color: '#e4b477' })
+  for (const [r, y] of [[0.555, top], [0.605, bottom]]) {
+    mesh(p, new T.TorusGeometry(r, 0.009, 8, 80), binding, [0, y, 0]).rotation.x = pi / 2
   }
   glow(p, [0, 2.95, 0.64], 2.65, '#ffac55', 0.39)
-  place(p, new T.PointLight(0xffb863, 4.4, 3.9), [-0.27, 2.72, 0.43])
+  place(p, new T.PointLight(0xffb863, 4.4, 3.9), [-0.1, 2.72, 0.59])
 }
 
 function footstool(root: T.Group) {
@@ -132,11 +180,105 @@ function footstool(root: T.Group) {
   for (const x of [-0.28, 0.28]) ball(p, '#671926', 0.041, [x, 0.63, 0], [1, 0.37, 1])
 }
 
+function chairBack(chair: T.Group, velvet: T.MeshStandardMaterial, trim: string) {
+  const back = group(chair, [0, 1.24, -0.64])
+  back.rotation.x = -0.12
+  box(back, velvet, [1.95, 1.61, 0.38], [0, 0, -0.07], 0.19)
+
+  const buttons = [-0.46, 0, 0.46]
+  const row = 0.505
+  // Pull the padding in at each button and gather it along two diagonal folds.
+  function padding(x: number, y: number) {
+    const edge = (1 - (x / 0.85) ** 4) * (1 - ((y - 0.2) / 0.61) ** 4)
+    let depth = 0.325 * Math.max(0, edge) ** 0.38
+    let shade = 1
+    for (const centre of buttons) {
+      const dx = x - centre
+      const dy = y - row
+      const distanceSq = dx * dx + dy * dy
+      const tuck = Math.exp(-distanceSq / 0.008)
+      const crease = Math.abs(dx) - 0.86 * Math.abs(dy)
+      const fold = Math.exp(-distanceSq / 0.029 - crease * crease / 0.00065)
+      depth -= 0.071 * tuck + 0.015 * fold
+      shade -= 0.5 * tuck + 0.14 * fold
+    }
+    return { height: y - 0.068 * (x / 0.85) ** 4, depth, shade }
+  }
+
+  const panel = new T.PlaneGeometry(1.7, 1.22, 96, 72)
+  const { position } = panel.attributes
+  const colours = new T.BufferAttribute(new Float32Array(position.count * 3), 3)
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i)
+    const y = position.getY(i) + 0.2
+    const { height, depth, shade } = padding(x, y)
+    position.setXYZ(i, x, height, depth)
+    colours.setXYZ(i, shade, shade, shade)
+  }
+  panel.setAttribute('color', colours)
+  panel.computeVertexNormals()
+  const fabric = velvet.clone()
+  fabric.vertexColors = true
+  mesh(back, panel, fabric, [0, 0, 0])
+  for (const x of buttons) {
+    const { height, depth } = padding(x, row)
+    ball(back, velvet, 0.035, [x, height, depth + 0.022], [1, 1, 0.49])
+  }
+  const seam: Point[] = []
+  for (let i = -8; i <= 8; i++) {
+    const x = i * 0.1
+    const { height, depth } = padding(x, 0.793)
+    seam.push([x, height, depth])
+  }
+  line(back, trim, 0.01, seam)
+}
+
+function chairArms(chair: T.Group, velvet: T.MeshStandardMaterial, trim: string) {
+  const roll = new T.LatheGeometry([
+    new T.Vector2(0, -0.69), new T.Vector2(0.18, -0.62), new T.Vector2(0.2, -0.32),
+    new T.Vector2(0.192, 0.26), new T.Vector2(0.207, 0.68), new T.Vector2(0.208, 0.812),
+    new T.Vector2(0.197, 0.865), new T.Vector2(0.167, 0.895), new T.Vector2(0.11, 0.912),
+    new T.Vector2(0, 0.918),
+  ], 32)
+  roll.rotateX(pi / 2)
+  const wing = new T.CapsuleGeometry(0.182, 0.6, 8, 28, 16)
+  const { position } = wing.attributes
+  for (let i = 0; i < position.count; i++) {
+    const sweep = Math.max(0, 0.24 - position.getY(i)) ** 2
+    const z = position.getZ(i)
+    position.setZ(i, z * 1.84 + sweep * (0.65 + 3 * z))
+  }
+  wing.computeVertexNormals()
+  for (const s of [-1, 1]) {
+    const x = s * 0.929
+    box(chair, velvet, [0.345, 0.76, 1.6], [x, 0.803, 0.042], 0.124)
+    mesh(chair, wing, velvet, [s * 0.885, 1.515, -0.482])
+    mesh(chair, roll, velvet, [x, 1.124, 0])
+    ball(chair, brass, 0.025, [x, 1.124, 0.918], [1, 1, 0.6])
+    mesh(chair, new T.TorusGeometry(0.168, 0.011, 7, 32), trim, [x, 1.124, 0.895])
+    for (const side of [-1, 1]) {
+      line(chair, trim, 0.009, [
+        [x + side * 0.111, 0.494, 0.815], [x + side * 0.118, 0.72, 0.822],
+        [x + side * 0.118, 0.915, 0.822], [x + side * 0.14, 1.002, 0.848],
+      ])
+    }
+  }
+}
+
 function armchair(root: T.Group) {
   const p = group(root, [4.68, 0, 0.88])
   p.rotation.y = -0.47
-  const velvet = '#851728',
-    piping = '#b32d35'
+  const nap = texture(256, 256, (c) => {
+    const random = randomSource(2412)
+    c.fillStyle = '#ad2035'
+    c.fillRect(0, 0, 256, 256)
+    for (let i = 0; i < 16000; i++) {
+      c.fillStyle = random() < 0.5 ? '#60062020' : '#ff946614'
+      c.fillRect(random() * 256, random() * 256, 1, 2)
+    }
+  })
+  const velvet = new T.MeshStandardMaterial({ map: nap, roughness: 0.86 })
+  const trim = '#c84946'
   shadow(p, [0, 0.024, 0], 3.89, 3.22, 0.99)
   for (const x of [-0.8, 0.8])
     for (const z of [-0.65, 0.65]) {
@@ -145,16 +287,20 @@ function armchair(root: T.Group) {
       shadow(p, [x, 0.021, z], 0.57, 0.49)
     }
   box(p, velvet, [2.05, 0.37, 1.66], [0, 0.45, 0], 0.13)
-  box(p, piping, [1.69, 0.32, 1.46], [0, 0.736, 0.133], 0.16)
-  box(p, velvet, [1.95, 1.63, 0.52], [0, 1.24, -0.64], 0.25).rotation.x = -0.12
-  for (const s of [-1, 1]) {
-    box(p, velvet, [0.39, 0.76, 1.62], [s * 0.927, 0.857, 0.042], 0.18)
-    const roll = box(p, piping, [0.4, 0.37, 1.69], [s * 0.927, 1.129, 0.056], 0.171)
-    ball(roll, brass, 0.025, [0, 0, 1.69 / 2])
-    box(p, velvet, [0.388, 0.89, 0.76], [s * 0.882, 1.52, -0.443], 0.19).rotation.x = -0.18
-    for (let i = 0; i < 3; i++) ball(p, '#661624', 0.038, [s * (i + 0.5) * 0.233, 1.739, -0.424])
+  box(p, velvet, [1.61, 0.307, 1.46], [0, 0.74, 0.133], 0.114)
+  for (const y of [0.644, 0.836]) {
+    line(p, trim, 0.01, [
+      [-0.768, y, 0.724], [-0.734, y, 0.819], [-0.65, y, 0.85],
+      [0, y, 0.85], [0.65, y, 0.85], [0.734, y, 0.819], [0.768, y, 0.724],
+    ])
   }
-  const cushion = group(p, [0.21, 1.26, -0.056])
+  chairBack(p, velvet, trim)
+  chairArms(p, velvet, trim)
+  snowflakeCushion(p)
+}
+
+function snowflakeCushion(chair: T.Group) {
+  const cushion = group(chair, [0.235, 1.244, -0.043])
   cushion.rotation.set(-0.27, -0.21, -0.24)
   const map = texture(512, 512, (c) => {
     c.fillStyle = '#eac38a'
@@ -178,8 +324,29 @@ function armchair(root: T.Group) {
     c.lineWidth = 5
     c.strokeRect(-188, -188, 376, 376)
   })
-  box(cushion, new T.MeshStandardMaterial({ map }), [0.932, 0.902, 0.368], [0, 0, 0], 0.181)
+  const panel = new T.PlaneGeometry(2, 2, 32, 32)
+  const { position } = panel.attributes
+  for (let i = 0; i < position.count; i++) {
+    const u = position.getX(i)
+    const v = position.getY(i)
+    const loft = Math.sqrt((1 - Math.abs(u) ** 3) * (1 - Math.abs(v) ** 3))
+    position.setXYZ(i, u * (0.47 - 0.042 * v ** 2), v * (0.45 - 0.042 * u ** 2), 0.193 * loft)
+  }
+  panel.computeVertexNormals()
+  mesh(cushion, panel, new T.MeshStandardMaterial({ map }), [0, 0, 0])
+  mesh(cushion, panel, '#eac38a', [0, 0, 0]).rotation.y = pi
+  const seam: Point[] = []
+  const { widthSegments: width, heightSegments: height } = panel.parameters
+  const stride = width + 1
+  for (const [start, step] of [[0, 1], [width, stride], [position.count - 1, -1], [height * stride, -stride]]) {
+    for (let i = 0; i < width; i += 4) {
+      const index = start + i * step
+      seam.push([position.getX(index), position.getY(index), 0])
+    }
+  }
+  line(cushion, '#b35738', 0.011, seam, true)
 }
+
 function hotChocolate(cup: T.Group): Toy {
   const steam = group(cup, [0, 0.35, 0])
   steam.visible = false
