@@ -18,8 +18,9 @@ pnpm run dev
 Open the address that Vite prints. Move the pointer to change the viewpoint slightly.
 Reduced motion stops idle animation and camera movement. The snowball clock still runs during play.
 
-Run `pnpm test` for the automated tests.
-Run `pnpm run check` for the tests, type checks and GitHub Pages build.
+Run `pnpm test` for the Node.js tests.
+Before the first browser test, run `pnpm exec playwright install --only-shell chromium`.
+Run `pnpm run check` for the Node.js tests, type checks, GitHub Pages build and both game tests in Chromium.
 See the [development guide](AGENTS.md) for the repository map and [quality checks](docs/harness/quality-gates.md).
 
 Run `pnpm run build` to check the types and build the site in `dist/`.

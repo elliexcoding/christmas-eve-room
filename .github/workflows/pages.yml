@@ -30,6 +30,7 @@ jobs:
           node-version: '24'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
       - run: pnpm run check
       - name: Upload the site
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
