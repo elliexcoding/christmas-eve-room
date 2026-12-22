@@ -1,0 +1,48 @@
+# Christmas Eve architecture
+
+The browser runs the whole room. [index.html](index.html) provides the canvas, menus and dialogues.
+[style.css](src/style.css) positions the controls. [main.ts](src/main.ts) creates the WebGL 2 renderer, camera and room.
+The site has no application server. Vite builds static files in `dist/`.
+
+## How a frame reaches the screen
+
+1. `main.ts` schedules frames and handles resizing, page visibility and reduced motion.
+2. [snowballGame.ts](src/snowballGame.ts) gets the first opportunity to draw the garden or a journey.
+   [gardenJourney.ts](src/gardenJourney.ts) blends the garden into the window during travel.
+3. For a room frame, `renderRoom` applies the camera offset, window approach and theme flight.
+   It updates the camera matrix before projecting the controls onto the screen.
+4. The room runs its registered updates before the renderer draws the scene.
+
+Room updates receive **seconds**. Snowball Showdown advances in **milliseconds of active play**.
+The room uses a single still frame at time zero under reduced motion.
+A live snowball round still needs time updates.
+
+## Where to change a feature
+
+| Change | Entry points and responsibilities |
+| --- | --- |
+| Room geometry | Register a builder in [main.ts](src/main.ts) under `builders`. Each builder receives a named group and can return an update function. [room.ts](src/room.ts), [hearth.ts](src/hearth.ts), [tree.ts](src/tree.ts), [furniture.ts](src/furniture.ts) and [decorations.ts](src/decorations.ts) populate the room. |
+| Shared shapes and materials | [model.ts](src/model.ts) supplies geometry, textures and batching. [festive.ts](src/festive.ts) supplies reusable decorations. The floor is at `y = 0`. Positive Z points towards the camera. |
+| Toys and rewards | [toys.ts](src/toys.ts) projects buttons, controls playback and records train progress. [train.ts](src/train.ts) follows [trainRoute.ts](src/trainRoute.ts). [treeLights.ts](src/treeLights.ts) controls the tree light sequence. |
+| Theme and travel | [theme.ts](src/theme.ts) switches [landscape.ts](src/landscape.ts) and [moon.ts](src/moon.ts). [flightPose.ts](src/flightPose.ts) calculates positions. [flight.ts](src/flight.ts) applies the effects. [sleigh.ts](src/sleigh.ts) controls the winter sleigh. |
+| The Naughty Elf | [elfGame.ts](src/elfGame.ts) owns the dialogue, hints, timers and focus. [hidingPlaces.ts](src/hidingPlaces.ts) selects spots and decoys. [shuffle.ts](src/shuffle.ts) moves decorations and transforms anchored eye positions. [elf.ts](src/elf.ts) and [decoys.ts](src/decoys.ts) draw the figures. |
+| Snowball Showdown | [showdown.ts](src/showdown.ts) owns levels, targets, scoring and time. [snowballGame.ts](src/snowballGame.ts) handles input and pause. [snowGarden.ts](src/snowGarden.ts) draws the game using the same target positions as the hit tests. |
+
+The renderer caches shadows. When a shadow caster moves, use the supplied redraw callback or set `renderer.shadowMap.needsUpdate`.
+
+## Elf hiding places
+
+[Hiding places](src/hidingPlaces.ts) specify eye positions, tilt and clues.
+Easy and Hard each have 14 places. Extreme and Legendary share 30 places.
+The elf uses all 30 before repeating one. Use an `anchor` to follow a decoration when the layout changes.
+
+## Shared state
+
+- The wreath launches Snowball Showdown. The framed picture switches themes. The elf launches The Naughty Elf.
+- Flights, wrapping paper and garden travel set the `inert` property on `#menu-overlay` to disable room input.
+  The hidden state of `#elf-start` also controls the availability of toys, the globe and the theme switch.
+  Check both the style rules and the game controller when changing the menu order.
+- Only the theme and train progress use `sessionStorage`. Both features work in memory when storage fails.
+  The game controllers keep the current round in memory.
+
+See the [interaction rules](docs/harness/principles.md) and [validation guide](docs/harness/quality-gates.md) before changing these boundaries.

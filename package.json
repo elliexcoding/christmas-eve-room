@@ -6,6 +6,8 @@
   "packageManager": "pnpm@12.26.0",
   "scripts": {
     "dev": "vite",
+    "test": "node --test \"tests/*.test.*\"",
+    "check": "pnpm test && pnpm run build --base=/christmas-eve-room/",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview"
   },
