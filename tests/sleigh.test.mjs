@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { sleighFlight } from '../src/sleigh.ts'
+import { sleighFlight, sleighFrame, sleighSheet } from '../src/sleigh.ts'
 
 test('the first crossing starts 7–14 seconds after the first frame and lasts six seconds', () => {
   for (const delay of [7, 14]) {
@@ -33,4 +33,19 @@ test('reduced motion hides Santa and cancels the current crossing', () => {
   assert.equal(flight(0), undefined)
   assert.equal(flight(12), undefined)
   assert.equal(flight(19), 0)
+})
+
+test('Santa waves five times per crossing and skips missed poses after a delay', () => {
+  const flight = sleighFlight(() => 0)
+  flight(1)
+  const pose = seconds => sleighFrame(flight(8 + seconds))
+  const count = sleighSheet.columns * sleighSheet.rows
+  const wave = Array.from({ length: count }, (_, i) => i)
+  for (let i = 0; i < 5; i++) {
+    const poses = wave.map(frame => pose(i * 1.2 + (frame + 0.5) / 20))
+    assert.deepEqual(poses, wave)
+  }
+  assert.equal(flight(14), undefined)
+  assert.equal(sleighFrame(flight(34)), 0)
+  assert.equal(sleighFrame(flight(35.825)), 12)
 })
