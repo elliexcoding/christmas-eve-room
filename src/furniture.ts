@@ -4,6 +4,7 @@ import {
   batch,
   box,
   brass,
+  contactShadow,
   cylinder,
   glow,
   group,
@@ -23,7 +24,7 @@ function bookcase(root: T.Group): Toy {
   const p = group(root, [-6.18, 0, -0.58])
   const walnut = '#65301f'
   const oak = '#a35b32'
-  shadow(p, [0, 0.02, 0], 2.9, 1.55)
+  contactShadow(p, [0, 0.012, 0], 2.02, 0.91, 'box')
   box(p, '#371b1b', [1.83, 2.78, 0.1], [0, 1.48, -0.34])
   for (const side of [-1, 1]) {
     box(p, walnut, [0.13, 2.8, 0.78], [side * 0.87, 1.47, 0], 0.018)
@@ -167,10 +168,11 @@ function readingLamp(root: T.Group) {
 function footstool(root: T.Group) {
   const p = group(root, [4.01, 0, 2.59])
   p.rotation.y = -0.47
-  shadow(p, [0, 0.024, 0], 2.02, 1.58)
+  contactShadow(p, [0, 0.02, 0], 1.38, 1.04, 'box', 0.57)
   for (const x of [-0.47, 0.47]) {
     for (const z of [-0.31, 0.31]) {
       cylinder(p, '#612e1e', 0.077, 0.048, 0.31, [x, 0.16, z])
+      contactShadow(p, [x, 0.02, z], 0.23, 0.22, 'round')
       cylinder(p, brass, 0.053, 0.05, 0.052, [x, 0.036, z])
     }
   }
@@ -279,12 +281,12 @@ function armchair(root: T.Group) {
   })
   const velvet = new T.MeshStandardMaterial({ map: nap, roughness: 0.86 })
   const trim = '#c84946'
-  shadow(p, [0, 0.024, 0], 3.89, 3.22, 0.99)
+  contactShadow(p, [0, 0.02, 0], 2.15, 1.81, 'box', 0.69)
   for (const x of [-0.8, 0.8])
     for (const z of [-0.65, 0.65]) {
       cylinder(p, '#482119', 0.097, 0.055, 0.4, [x, 0.2, z])
       cylinder(p, brass, 0.064, 0.057, 0.063, [x, 0.043, z])
-      shadow(p, [x, 0.021, z], 0.57, 0.49)
+      contactShadow(p, [x, 0.02, z], 0.29, 0.26, 'round')
     }
   box(p, velvet, [2.05, 0.37, 1.66], [0, 0.45, 0], 0.13)
   box(p, velvet, [1.61, 0.307, 1.46], [0, 0.74, 0.133], 0.114)
@@ -397,19 +399,20 @@ function hotChocolate(cup: T.Group): Toy {
 function table(root: T.Group) {
   const p = group(root, [2.982, 0, 1.78])
   const wood = '#753719'
-  shadow(p, [0, 0.025, 0], 1.79, 1.52)
+  shadow(p, [0, 0.02, 0], 2.45, 2.18, 0.74)
   for (let i = 0; i < 3; i++) {
     const a = (i * 2 * pi) / 3
     const leg = group(p)
     leg.rotation.y = a
     cylinder(leg, wood, 0.066, 0.04, 0.84, [0, 0.413, 0.39]).rotation.x = -0.17
     cylinder(leg, brass, 0.047, 0.042, 0.098, [0, 0.061, 0.45]).rotation.x = -0.17
-    shadow(leg, [0, 0.025, 0.45], 0.42, 0.4)
+    contactShadow(leg, [0, 0.02, 0.46], 0.23, 0.22, 'round')
   }
   cylinder(p, wood, 0.65, 0.594, 0.125, [0, 0.85, 0], 48)
   cylinder(p, brass, 0.646, 0.646, 0.025, [0, 0.87, 0], 48)
   cylinder(p, '#9b4d22', 0.648, 0.672, 0.06, [0, 0.931, 0], 48)
   const cup = group(p, [0.19, 0.963, 0.124])
+  contactShadow(cup, [0, 0.002, 0], 0.294, 0.29, 'round', 0.75)
   cylinder(cup, '#186153', 0.163, 0.127, 0.297, [0, 0.148, 0])
   cylinder(cup, '#361611', 0.15, 0.15, 0.008, [0, 0.299, 0])
   mesh(cup, new T.TorusGeometry(0.157, 0.011, 8, 32), brass, [0, 0.298, 0]).rotation.x = pi / 2
@@ -427,6 +430,7 @@ function table(root: T.Group) {
       [Math.cos(i * 2.09) * 0.068, 0.319, Math.sin(i * 2.09) * 0.068],
       0.023,
     ).rotation.y = i
+  contactShadow(p, [-0.237, 0.965, -0.069], 0.34, 0.34, 'round', 0.66)
   const wick = candle(p, -0.237, 0.963, -0.069, 0.302, 0.117)
   const lamp = place(p, new T.PointLight(0xffad54, 0.95, 2.25), [-0.237, 1.52, -0.069])
   return { wicks: [wick], lamp, cup }

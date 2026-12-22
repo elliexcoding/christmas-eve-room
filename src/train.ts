@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { ball, batch, box, cylinder, glow, gold, group, lit, mesh, pi, ruby, shadow, texture } from './model'
+import { ball, batch, box, contactShadow, cylinder, glow, gold, group, lit, mesh, pi, ruby, texture } from './model'
 import { star } from './festive'
 import { trainRoute } from './trainRoute'
 import { pulse, type Toy } from './toys'
@@ -58,7 +58,7 @@ export function train(root: T.Group, space: T.Group) {
   const base = group(root, [-1.51, 0.02, 2.14])
   base.rotation.y = -0.09
   const toy = group(base)
-  const shade = shadow(toy, [0, 0.006, 0], 2.09, 0.63)
+  const shade = contactShadow(toy, [-0.02, 0, 0], 1.41, 0.41, 'box', 0.8)
   const cab = group(toy, [0.26, 0, 0])
   const wagon = group(toy, [-0.465, 0, 0])
   const red = ruby.clone()

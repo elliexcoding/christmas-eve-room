@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {
-  ball, batch, box, cylinder, gold, group, line, lit, mesh, pi, randomSource, relief, shadow, texture,
+  ball, batch, box, contactShadow, cylinder, gold, group, line, lit, mesh, pi, randomSource, relief, shadow, texture,
   type Finish, type Point,
 } from './model'
 import type { Toy } from './toys'
@@ -242,7 +242,8 @@ export function rockingHorse(root: T.Group): Toy {
   const base = group(root, [1.5, 0.021, 3.36])
   base.rotation.y = 0.24
   base.scale.setScalar(0.87)
-  shadow(base, [0, 0.005, 0], 2.47, 1.21)
+  shadow(base, [0, 0, 0], 2.86, 1.47, 0.84)
+  const contacts = [-0.205, 0.205].map(z => contactShadow(base, [0, 0, z], 1.05, 0.165, 'round'))
   const horse = group(base)
   rockers(horse)
   head(horse)
@@ -260,6 +261,7 @@ export function rockingHorse(root: T.Group): Toy {
       const angle = 0.24 * Math.sin(6 * pi * t) * (1 - t) ** 1.5
       // Roll along the rails, using their radius of curvature at the centre.
       const radius = 0.96 ** 2 / 0.33
+      for (const contact of contacts) contact.position.x = -radius * angle
       horse.rotation.z = angle
       horse.position.x = radius * (Math.sin(angle) - angle)
       horse.position.y = radius * (1 - Math.cos(angle))

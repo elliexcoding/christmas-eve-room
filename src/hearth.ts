@@ -4,6 +4,7 @@ import {
   batch,
   box,
   brass,
+  contactShadow,
   cylinder,
   glow,
   group,
@@ -13,7 +14,6 @@ import {
   place,
   randomSource,
   relief,
-  shadow,
   texture,
   type Point,
 } from './model'
@@ -69,7 +69,7 @@ function masonry(root: T.Group) {
   function block(size: Point, at: Point, radius: number) {
     finishStone(box(root, stone, size, at, radius))
   }
-  shadow(root, [0, 0.018, 0], 7.4, 3.9, 0.99)
+  contactShadow(root, [0, 0.018, -0.11], 4.59, 2.39, 'box', 0.74)
   box(root, '#643927', [4.59, 0.22, 2.39], [0, 0.11, -0.11], 0.045)
   for (let i = -2; i <= 2; i++) block([0.93, 0.15, 2.52], [i * 0.94, 0.27, -0.1], 0.025)
   box(root, '#251315', [3.92, 2.49, 0.2], [0, 1.55, -1.1])

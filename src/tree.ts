@@ -6,6 +6,7 @@ import {
   batch,
   box,
   brass,
+  contactShadow,
   cylinder,
   gold,
   group,
@@ -128,7 +129,7 @@ export function gift(
   const base = group(p, at)
   base.rotation.y = angle
   const d = w * 0.82
-  shadow(base, [0, 0.012, 0], w * 1.9, d * 1.92)
+  const shade = contactShadow(base, [0, 0.012, 0], w, d, 'box')
   const b = group(base)
   box(b, mat, [w, h, d], [0, h / 2, 0], 0.026)
   box(b, mat, [w + 0.04, 0.125, d + 0.04], [0, h - 0.045, 0], 0.014)
@@ -137,7 +138,7 @@ export function gift(
   batch(b)
   const bow = mesh(b, bowGeometry, ribbon.bow, [0, h + 0.031, bowZ])
   bow.scale.setScalar(Math.min(1, w / 0.8))
-  return { base, parcel: b, bow }
+  return { base, parcel: b, bow, shade }
 }
 
 function presents(p: T.Group, ivory: T.MeshStandardMaterial, shuffle: RoomShuffle): Toy {
@@ -164,11 +165,13 @@ function presents(p: T.Group, ivory: T.MeshStandardMaterial, shuffle: RoomShuffl
     label: 'Make the presents jump',
     width: 3.5, height: 1.76, duration: 2.6,
     pose(t) {
-      gifts.forEach(({ parcel, bow }, i) => {
+      gifts.forEach(({ parcel, bow, shade }, i) => {
         const time = t - i * 0.115
         const jump = T.MathUtils.clamp((time - 0.07) / 0.28, 0, 1)
         const lift = 4 * jump * (1 - jump)
         const squash = pulse(time, 0, 0.1) + pulse(time, 0.32, 0.11)
+        shade.material.opacity = 0.85 - 0.6 * lift
+        shade.scale.setScalar(1 + 0.26 * lift)
         parcel.position.y = 0.33 * lift
         parcel.rotation.z = 0.15 * lift * (i % 2 ? -1 : 1)
         parcel.scale.y = 1 - 0.12 * squash
