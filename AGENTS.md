@@ -17,7 +17,7 @@ Use British English for player instructions and documentation.
 1. Check `git status --short --branch` before editing. Check the base revision if the branch is behind. Preserve unrelated work.
 2. Identify the affected interaction and its expected result. Read the relevant code and tests.
 3. Add a focused test for changed rules. Keep the player guide and architecture map current.
-4. Run `pnpm run check` with Node.js 24 after installing the locked dependencies.
+4. Run `pnpm run check` with Node.js 24 after [installing the dependencies and Chromium](docs/harness/quality-gates.md#local-checks).
 5. Run the relevant browser checks for changes to the room or controls.
 6. Report what passed, what you could not check and any remaining risk.
 

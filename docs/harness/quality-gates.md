@@ -4,13 +4,22 @@
 
 Use Node.js 24 and the pnpm version in [package.json](../../package.json).
 Run `pnpm install --frozen-lockfile` in a fresh working copy or after a dependency change.
+Run `pnpm exec playwright install --only-shell chromium` before the first browser run and after Playwright updates.
+On Linux, use `pnpm exec playwright install --with-deps --only-shell chromium` to install the system libraries too.
 
 | Command | Expected result |
 | --- | --- |
 | `pnpm exec node --test tests/showdown.test.mjs` | Runs one suite during development. Substitute the relevant test file. |
 | `pnpm test` | Runs the Node.js tests, including the guide links and the difficulty buttons in [index.html](../../index.html). |
-| `pnpm run check` | Runs all tests, checks TypeScript and builds the site for `/christmas-eve-room/`. |
+| `pnpm run test:browser` | Checks TypeScript, builds the site and runs the two [game tests](../../tests/browser/games.spec.mjs) in Chromium. |
+| `pnpm run check` | Runs `pnpm test` and `pnpm run test:browser`. |
 | `git diff --check` | Reports no whitespace errors in unstaged changes. Use `git diff --cached --check` for staged changes. |
+
+Playwright serves the build at `http://127.0.0.1:4173/christmas-eve-room/`. Keep port 4173 free during the tests.
+Both tests use Easy with reduced motion. The elf test checks hints, a find and the next round in landscape.
+The snowball test checks scoring, pause, resume and ducking in portrait.
+Both tests check keyboard focus on exit and report uncaught page errors.
+Check animations, visual alignment and other levels manually when affected.
 
 Run `pnpm run check` before handover. Review the changed files, including new files, with `git status --short` and `git diff`.
 The [GitHub workflow](../../.github/workflows/pages.yml) runs the same command for pull requests to `main`, pushes to `main` and manual runs.
