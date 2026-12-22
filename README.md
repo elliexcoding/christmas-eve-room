@@ -88,17 +88,19 @@ Select the elf or the green label below the fireplace. Choose a level.
 - **Hard — Expert Elf Hunters** hides more of the elf. His size varies from 65% to 90%, and his hat can turn green.
   Hints become available 15 seconds after the wrapping paper clears.
 - **Extreme — Master of Disguise** uses the same size range as Hard. The elf stays still except for blinking.
-  His clothes match each hiding place. In space, look for silver near the planets and the window.
-  Hints become available 30 seconds after the wrapping paper clears.
-- **Legendary — Christmas Chameleon** adds patches of face paint and a patterned hat and coat to match the hiding place.
-  Look for his eyes and smile between the paint strokes. Hints still unlock 30 seconds after the wrapping paper clears.
+  His face paint, patterned hat and coat match the hiding place. Look for his smile and gold bell.
+- **Legendary — Christmas Chameleon** uses the colours and textures behind the elf to paint his face, clothes and bell.
+  Look for his curled hat and pointed ears. Select him or use **Show me** to see his colours again.
+
+Hints become available 30 seconds after the wrapping paper clears in Extreme and Legendary.
 
 While the wrapping paper covers the room, 3–5 decorations move in Extreme and 6–8 move in Legendary.
 The rocking horse and storybook can swap sides. Teddy can move to the footstool.
 The decorations stay still while you search. Ending the game restores the original room.
 
-In Extreme and Legendary, look for the pointed ears and the **gold bell**.
-Three different characters try to trick you each round.
+In Extreme and Legendary, three different characters try to trick you each round.
+Their face paint and patterned outfits match the colours of their hiding places.
+Look for details such as the reindeer’s red nose or the snowman’s carrot.
 You might see an impostor elf with round ears, a snowman, a reindeer, a gingerbread man or mini Santa.
 Select one for a playful reply. You can still use your hint and keep all your finds.
 After five finds, the next round is **Golden Elf**. All three decoys wear elf costumes with silver bells.

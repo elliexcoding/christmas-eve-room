@@ -54,8 +54,8 @@ export function createSanta() {
 export function createReindeer() {
   const reindeer = new T.Group()
   const figure = group(reindeer, [0, 0, -0.164])
-  decoyHead(figure, 'reindeer')
-  ordinaryCostume(figure, 'reindeer')
+  const { base } = decoyHead(figure, 'reindeer')
+  ordinaryCostume(figure, 'reindeer', base)
   batch(reindeer)
   return reindeer
 }

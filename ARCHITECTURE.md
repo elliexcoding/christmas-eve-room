@@ -36,6 +36,10 @@ The renderer caches shadows. When a shadow caster moves, use the supplied redraw
 Easy and Hard each have 14 places. Extreme and Legendary share 30 places.
 The elf uses all 30 before repeating one. Use an `anchor` to follow a decoration when the layout changes.
 
+[camouflage.ts](src/camouflage.ts) captures the scenery behind the Legendary elf after the decorations move.
+It reuses that image until the next round or a resize. A find or **Show me** restores the original materials.
+The companions and the Extreme elf use face paint and patterned clothing in the colours of their hiding places.
+
 ## Shared state
 
 - The wreath launches Snowball Showdown. The framed picture switches themes. The elf launches The Naughty Elf.

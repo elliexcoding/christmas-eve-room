@@ -26,7 +26,7 @@ Check the browser console for errors. Record the browser, dimensions and any ste
 | --- | --- |
 | Scene, camera or lighting | Fire stays inside the arch. Snow stays outside. Buttons follow their objects after resize. With reduced motion, the idle room stays still. |
 | Theme or toys | Try a toy with the pointer and keyboard. Interrupt it with a flight. Skip both flight directions. Check focus, shadows and the final toy position. |
-| Elf or scenery | Check every hiding place in both themes. Confirm that the face and bell remain visible. Select each figure separately. End the game and check that the layout returns. |
+| Elf or scenery | Check every hiding place in both themes. In Legendary, move the pointer and check that the paint stays fixed. Use **Show me** to reveal the face and gold bell. Check both during the search on other levels. Select each figure separately. End the game and check that the layout returns. |
 | Elf controls | Use Tab and Shift+Tab before and after a hint. Hidden figures stay outside the Tab order. Use **Show me**, then Enter. Repeat in the next round. |
 | Snowball Showdown | Try both levels with the pointer and keyboard. Check aim after resizing. Hold Space to duck. Pause and resume. Check the clock and return focus to the globe. |
 | Travel or motion | Enable reduced motion. Check that both journeys skip, the room still redraws and the snowball clock advances during play. |

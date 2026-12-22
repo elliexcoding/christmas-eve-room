@@ -110,7 +110,8 @@ test('three different decoys share each round without covering another figure', 
       const { elf, decoys } = next(i, false)
       assert.equal(decoys.length, 3)
       assert.equal(new Set(decoys.map(d => d.kind)).size, 3)
-      for (const { kind } of decoys) {
+      for (const { kind, place } of decoys) {
+        assert.equal(place.camouflage, 'paint', kind)
         seen.add(kind)
         assert.ok(decoyReplies[kind].trim())
       }
@@ -149,28 +150,34 @@ test('five finds unlock one Golden Elf round, then the cycle starts again', () =
   assert.equal(next(0, true).golden, false)
 })
 
-test('Legendary paints only the real elf and keeps the Extreme rules in both themes', () => {
+test('companions wear paint in both levels and only the Legendary elf copies the background', () => {
+  assert.equal(hintDelaySeconds.extreme, 30)
   assert.equal(hintDelaySeconds.legendary, 30)
   for (const space of [false, true]) {
-    const extreme = extremeRounds(() => 0)
-    const legendary = extremeRounds(() => 0)
+    const extreme = extremeRounds(() => 0.25)
+    const legendary = extremeRounds(() => 0.25)
     for (let finds = 0; finds < extremeSpots.length; finds++) {
-      const normal = extreme(finds, space, 'extreme')
-      const painted = legendary(finds, space, 'legendary')
-      assert.ok(!normal.elf.facePaint)
-      assert.deepEqual(painted.elf, { ...normal.elf, facePaint: true })
-      assert.equal(painted.golden, normal.golden)
-      assert.deepEqual(painted.decoys, normal.decoys)
-      assert.ok(painted.decoys.every(({ place }) => !place.facePaint))
+      const painted = extreme(finds, space, 'extreme')
+      const hidden = legendary(finds, space, 'legendary')
+      assert.equal(painted.elf.camouflage, 'paint')
+      assert.deepEqual(hidden.elf, { ...painted.elf, camouflage: 'background' })
+      assert.equal(hidden.golden, painted.golden)
+      assert.deepEqual(hidden.decoys, painted.decoys)
+      for (const { place } of hidden.decoys) {
+        const spot = extremeSpots.find(spot => spot.hint === place.hint)
+        assert.equal(place.camouflage, 'paint')
+        assert.equal(place.disguise, space && spot.lunar ? 'silver' : spot.disguise)
+      }
     }
   }
 })
 
-test('switching between Legendary and Extreme changes paint without repeating a place', () => {
+test('changing the level changes camouflage without repeating the hiding place', () => {
   const next = extremeRounds(() => 0)
-  const painted = next(0, false, 'legendary').elf
-  const plain = next(0, false, 'extreme').elf
-  assert.notDeepEqual(painted.eyes, plain.eyes)
-  assert.ok(painted.facePaint)
-  assert.ok(!plain.facePaint)
+  const hidden = next(0, false, 'legendary').elf
+  const painted = next(0, false, 'extreme').elf
+  assert.notDeepEqual(hidden.eyes, painted.eyes)
+  assert.equal(hidden.camouflage, 'background')
+  assert.equal(painted.camouflage, 'paint')
+  for (const level of ['easy', 'hard']) assert.equal(hidingPlaces(level)().camouflage, undefined)
 })
