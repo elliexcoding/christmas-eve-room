@@ -250,6 +250,8 @@ function fire(root: T.Group) {
   const amber = lit('#ffac0d')
   const sparks = Array.from({ length: 26 }, () => ball(p, amber, 1, [rnd() * 1.45 - 0.725, 0, 0.22]))
   const lamp = place(p, new T.PointLight(0xff8b38, 8, 5.6), [0, 0.44, 0.87])
+  // A broad, low light approximates the firelight reflected by the hearth and rug.
+  const bounce = place(root, new T.PointLight(0xff9448, 1.8, 5.7, 0.75), [0, 0.81, 2.42])
   const halo = glow(p, [0, 0.42, 0.56], 4.25, '#ff721d', 0.48)
   glow(p, [0, 0.23, 0.37], 2.3, '#ff920c', 0.4)
   return (t: number) => {
@@ -266,6 +268,7 @@ function fire(root: T.Group) {
     })
     const flicker = Math.sin(t * 7) * 0.08 + Math.sin(t * 12.17) * 0.045 + Math.sin(t * 3.7) * 0.1
     lamp.intensity = 8 * (1 + flicker * 0.65)
+    bounce.intensity = 1.8 * (1 + flicker * 0.5)
     halo.material.opacity = 0.45 + flicker * 0.27
   }
 }
