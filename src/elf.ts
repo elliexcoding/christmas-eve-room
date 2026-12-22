@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { createCamouflage } from './camouflage'
 import { decoyHead, ordinaryCostume } from './decoys'
 import type { Decoy, Disguise, HidingPlace } from './hidingPlaces'
 import { ball, batch, box, cylinder, gold, group, line, lit, mesh, relief, texture } from './model'
@@ -24,14 +25,15 @@ const goldBell = new T.MeshStandardMaterial({ color: '#ffbc00', emissive: '#ffad
 const silverBell = new T.MeshStandardMaterial({ color: '#c6eeff', emissive: '#89cfff', metalness: 0.5 })
 
 // The front of the sphere is at one quarter of the texture width.
-// Leave gaps around the eyes and mouth, with bare skin between the brush strokes.
-const paintedFaces = new Map<Disguise, T.MeshStandardMaterial>()
-function facePaint(disguise: Disguise) {
-  const cached = paintedFaces.get(disguise)
+// Leave gaps around the eyes and mouth, with the original colour between the brush strokes.
+const paintedFaces = new Map<string, T.MeshStandardMaterial>()
+function facePaint(disguise: Disguise, base: T.Color) {
+  const key = `${disguise}-${base.getHexString()}`
+  const cached = paintedFaces.get(key)
   if (cached) return cached
   const colour = fabrics[disguise].color
   const map = texture(256, 128, c => {
-    c.fillStyle = skin.color.getStyle()
+    c.fillStyle = base.getStyle()
     c.fillRect(0, 0, 256, 128)
     c.fillStyle = colour.getStyle()
     c.fill(new Path2D('M0 31 H128 V58 Q103 51 85 60 L88 56 Q71 58 60 73 L58 60 Q44 55 28 68 L0 79 Z'))
@@ -45,7 +47,7 @@ function facePaint(disguise: Disguise) {
     c.fill(new Path2D('M49 108 Q76 91 94 94 L83 103 L88 101 L69 110 Z'))
   })
   const material = new T.MeshStandardMaterial({ map, emissiveMap: map, emissive: '#a37966' })
-  paintedFaces.set(disguise, material)
+  paintedFaces.set(key, material)
   return material
 }
 
@@ -133,10 +135,7 @@ function face(parent: T.Group, roundEars: boolean) {
     [0.028, -0.07, 0.156],
     [0.057, -0.045, 0.16],
   ])
-  return (paint?: Disguise) => {
-    cheeks.visible = !paint
-    complexion.material = paint ? facePaint(paint) : skin
-  }
+  return { complexion, base: skin, cheeks }
 }
 
 function outfit(parent: T.Group, coat: T.Material, accents: T.Material, trim: T.Material) {
@@ -176,13 +175,15 @@ export function createElf(decoy?: Decoy) {
   const eyes = group(root)
   const head = group(figure)
   const ordinary = group(figure)
-  let paintFace: ((paint?: Disguise) => void) | undefined
-  if (decoy && decoy !== 'impostor') {
-    decoyHead(head, decoy)
-    ordinaryCostume(ordinary, decoy)
+  const coat = green.clone()
+  const ordinaryKind = decoy === 'impostor' ? undefined : decoy
+  const { complexion, base, cheeks } = ordinaryKind
+    ? decoyHead(head, ordinaryKind)
+    : face(head, decoy === 'impostor')
+  if (ordinaryKind) {
+    ordinaryCostume(ordinary, ordinaryKind, coat)
     batch(ordinary)
   } else {
-    paintFace = face(head, decoy === 'impostor')
     for (const side of [-1, 1]) {
       ball(eyes, ink, 0.028, [side * 0.073, 0, 0], [1, 1.25, 0.62])
       ball(eyes, lit('#fffaf2'), 0.009, [side * 0.073 - 0.008, 0.012, 0.015])
@@ -192,7 +193,6 @@ export function createElf(decoy?: Decoy) {
   batch(head)
   const costume = group(figure)
   const hat = red.clone()
-  const coat = green.clone()
   const accents = red.clone()
   const band = cream.clone()
   cap(costume, hat, band)
@@ -206,25 +206,37 @@ export function createElf(decoy?: Decoy) {
     part.castShadow = part.receiveShadow = false
   })
 
-  function dress(place: Pick<HidingPlace, 'greenHat' | 'disguise' | 'facePaint'>, golden: boolean) {
-    costume.visible = !decoy || decoy === 'impostor' || golden
+  let camouflage: ReturnType<typeof createCamouflage> | undefined
+  function reveal() {
+    camouflage?.reveal()
+  }
+
+  function dress(place: Pick<HidingPlace, 'greenHat' | 'disguise' | 'camouflage'>, golden: boolean) {
+    reveal()
+    const painted = place.camouflage === 'paint'
+    costume.visible = !ordinaryKind || golden
     ordinary.visible = !costume.visible
     const cloth = place.disguise && fabrics[place.disguise]
     const hadPattern = !!hat.map
     hat.copy(cloth ?? (place.greenHat ? green : red))
     coat.copy(cloth ?? green)
     accents.copy(cloth ?? red)
-    paintFace?.(place.facePaint ? place.disguise : undefined)
-    band.copy(place.facePaint && cloth ? cloth : cream)
-    if (place.facePaint) {
+    if (cheeks) cheeks.visible = !painted
+    complexion.material = painted && place.disguise ? facePaint(place.disguise, base.color) : base
+    band.copy(painted && cloth ? cloth : cream)
+    if (painted) {
       hat.map = coat.map = clothPattern()
       hat.emissiveMap = coat.emissiveMap = hat.map
     }
     // Three.js uses a different shader when a material gains or loses a texture.
     if (hadPattern !== !!hat.map) hat.needsUpdate = coat.needsUpdate = true
     bellMaterial.copy(decoy ? silverBell : cloth ? goldBell : gold)
-    if (place.facePaint) bellMaterial.emissiveIntensity = 0.55
+    if (painted) bellMaterial.emissiveIntensity = 0.55
     bell.scale.setScalar(cloth ? 1.65 : 1)
+    if (place.camouflage === 'background') {
+      camouflage ??= createCamouflage(root, clothPattern())
+      camouflage.apply()
+    }
   }
 
   function update(seconds: number, found: boolean, easy: boolean) {
@@ -235,5 +247,5 @@ export function createElf(decoy?: Decoy) {
     const raised = 2.04 + 0.36 * Math.sin(seconds * 10)
     wavingArm.rotation.z = found ? raised : T.MathUtils.lerp(0.56, raised, lift)
   }
-  return { root, update, dress, wavingArm }
+  return { root, update, dress, wavingArm, reveal }
 }

@@ -4,6 +4,8 @@ import type { Point } from './model'
 export const hintDelaySeconds = { easy: 0, hard: 15, extreme: 30, legendary: 30 }
 export type Difficulty = keyof typeof hintDelaySeconds
 
+type Camouflage = 'paint' | 'background'
+
 export interface HidingPlace {
   eyes: Point
   size: number
@@ -11,7 +13,7 @@ export interface HidingPlace {
   hint: string
   greenHat: boolean
   disguise?: Disguise
-  facePaint?: boolean
+  camouflage?: Camouflage
 }
 
 interface Spot {
@@ -149,21 +151,21 @@ export function extremeRounds(random = Math.random) {
     )
     const kinds = Object.keys(decoyReplies) as Decoy[]
     const occupied: Point[] = []
-    function position(spot: ExtremeSpot): HidingPlace {
+    function position(spot: ExtremeSpot, camouflage: Camouflage): HidingPlace {
       occupied.push(spot.eyes)
       return {
         ...spot,
+        camouflage,
         disguise: space && spot.lunar ? 'silver' : spot.disguise,
         size: smallSize(random),
         greenHat: false,
       }
     }
-    const elf = position(spots[draw()])
-    elf.facePaint = mode === 'legendary'
+    const elf = position(spots[draw()], mode === 'legendary' ? 'background' : 'paint')
     const decoys = Array.from({ length: 3 }, () => {
       const [kind] = kinds.splice(Math.floor(random() * kinds.length), 1)
       const free = availableDecoySpots(occupied, spots)
-      return { kind, place: position(free[Math.floor(random() * free.length)]) }
+      return { kind, place: position(free[Math.floor(random() * free.length)], 'paint') }
     })
     return { elf, decoys, golden: finds % 6 === 5 }
   }

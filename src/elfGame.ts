@@ -203,7 +203,11 @@ export function elfGame(scene: T.Scene, redraw: () => void, space: T.Group, shuf
         shuffle.next(difficulty)
         const extreme = nextExtreme(finds, space.visible, difficulty, shuffle.eyes)
         position(extreme.elf, extreme)
-        prompt = extreme.golden ? 'Golden Elf! Find the gold bell.' : 'Find the elf with the gold bell!'
+        if (difficulty === 'legendary') {
+          prompt = extreme.golden ? 'Golden Elf! Look for the curled hat.' : 'Find the camouflaged elf!'
+        } else {
+          prompt = extreme.golden ? 'Golden Elf! Find the gold bell.' : 'Find the elf with the gold bell!'
+        }
       } else {
         position(places[difficulty]())
         prompt = 'Find the elf!'
@@ -256,6 +260,8 @@ export function elfGame(scene: T.Scene, redraw: () => void, space: T.Group, shuf
       action.textContent = 'Show me'
     } else {
       phase = 'revealed'
+      elf.reveal()
+      redraw()
       action.hidden = true
       message.textContent = 'Here I am!'
       target.classList.add('marked')
@@ -265,6 +271,7 @@ export function elfGame(scene: T.Scene, redraw: () => void, space: T.Group, shuf
   }
   target.onclick = () => {
     phase = 'found'
+    elf.reveal()
     window.clearTimeout(feedbackTimer)
     if (difficulty === 'extreme' || difficulty === 'legendary') finds++
     for (const button of decoyButtons) button.disabled = true
