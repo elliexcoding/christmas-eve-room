@@ -31,7 +31,7 @@ export const places: readonly Spot[] = [
   { easy: [1.08, 3.54, 0.29], hard: [1.18, 3.27, 0.29], tilt: 0.34, hint: 'It’s warm above the fire.' },
   { easy: [4.29, 2.27, -0.24], hard: [4.26, 2.08, -0.24], tilt: -0.32, hint: 'What a comfy chair!' },
   { easy: [-3.06, 2.65, 0.86], hard: [-3.04, 2.61, 0.91], tilt: -0.48, hint: 'I’m hiding among the baubles.' },
-  { easy: [3.98, 2.1, -1.66], hard: [3.94, 1.88, -1.66], tilt: -0.36, hint: 'I can smell gingerbread.' },
+  { easy: [3.98, 2.1, -1.66], hard: [4.06, 1.93, -1.66], tilt: -0.36, hint: 'I can smell gingerbread.' },
   { easy: [-0.09, 4.22, -0.57], hard: [-0.12, 3.97, -0.57], tilt: -0.3, hint: 'I’m near a big red bow.' },
   { easy: [1.52, 0.95, 0.57], hard: [1.71, 1.23, 0.41], tilt: 0.43, hint: 'I’m on guard with a soldier.' },
   { easy: [-3.91, 1.38, 1.73], hard: [-3.81, 1.13, 1.72], tilt: 0.28, hint: 'Look for a golden ribbon.' },

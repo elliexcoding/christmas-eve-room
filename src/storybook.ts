@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { ball, batch, box, glow, gold, group, lit, mesh, pi, ruby, shadow, texture } from './model'
+import { ball, batch, box, contactShadow, glow, gold, group, lit, mesh, pi, ruby, texture } from './model'
 import { star } from './festive'
 import { pulse, type Toy } from './toys'
 
@@ -130,7 +130,7 @@ function popUp(book: T.Group) {
 export function storybook(root: T.Group): Toy & { cover: T.Group } {
   const book = group(root, [-1.65, 0.025, 3.65])
   book.rotation.y = -0.24
-  shadow(book, [0, 0.001, 0], 2.63, 1.84)
+  contactShadow(book, [0, -0.005, 0], 1.68, 1.11, 'box')
   box(book, ruby, [1.62, 0.068, 1.06], [0, 0.041, 0], 0.031)
   box(book, gold, [1.52, 0.087, 0.98], [0, 0.112, 0], 0.017)
   for (const side of [-1, 1]) {

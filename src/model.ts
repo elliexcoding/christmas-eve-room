@@ -133,10 +133,32 @@ export function shadow(p: T.Object3D, at: Point, w: number, d: number, opacity =
     depthWrite: false,
     opacity,
   })
-  const m = mesh(p, new T.PlaneGeometry(w, d), mat, at)
+  const m = place(p, new T.Mesh(new T.PlaneGeometry(w, d), mat), at)
   m.rotation.x = -pi / 2
   return m
 }
+
+// The footprint ends at radius 40. Keep the centre dark and feather the outer 24 pixels.
+function footprint(round: boolean) {
+  return texture(128, 128, c => {
+    c.fillStyle = '#fff'
+    for (let r = 63; r >= 32; r--) {
+      c.globalAlpha = 0.16 * ((64 - r) / 32) ** 2
+      c.beginPath()
+      c.roundRect(64 - r, 64 - r, 2 * r, 2 * r, round ? r : r - 29)
+      c.fill()
+    }
+  })
+}
+const rounded = footprint(true)
+const rectangular = footprint(false)
+
+export function contactShadow(p: T.Group, at: Point, w: number, d: number, shape: 'round' | 'box', opacity = 0.85) {
+  const patch = shadow(p, at, w * 1.6, d * 1.6, opacity)
+  patch.material.map = shape === 'round' ? rounded : rectangular
+  return patch
+}
+
 // Combine fixed decorations that share a material. Keep lights and animated objects separate.
 export function batch(root: T.Group) {
   root.updateWorldMatrix(true, true)

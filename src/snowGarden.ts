@@ -10,7 +10,7 @@ import {
   flightTime, hideTime, incomingTime, levels, reindeerHit, riseTime, santaHit, target, wideGarden,
   welcomeDip, type Difficulty, type Showdown,
 } from './showdown'
-import { gift, paperRibbon } from './tree'
+import { gift, satinRibbon } from './presents'
 import { drift } from './snowfield'
 import { winterGarden } from './winterGarden'
 
@@ -194,10 +194,10 @@ export function snowGarden() {
   const gifts = group(scene)
   const shade = shadow(gifts, [0.2, -0.08, 0], 4.3, 1.06, 0.56, '#3f5e9b')
   shade.rotation.x = 0
-  const ribbon = paperRibbon(gold)
+  const ribbon = satinRibbon(gold.color)
   gift(gifts, green, ribbon, [0.44, 0, -0.25], 1.25, 1.09, -0.24)
   gift(gifts, red, ribbon, [-0.46, 0, 0.46], 1.03, 0.75, 0.18)
-  gift(gifts, '#fff0bd', paperRibbon(ruby), [0.63, 0, 0.64], 0.69, 0.57, -0.18)
+  gift(gifts, '#fff0bd', satinRibbon(ruby.color), [0.63, 0, 0.64], 0.69, 0.57, -0.18)
   const dusting = drift(gifts, 8)
   dusting.position.set(0.33, -0.019, 1.08)
   dusting.scale.set(1.24, 0.23, 0.09)
