@@ -34,6 +34,8 @@ Snowball Showdown switches to the screen width for the journey and garden so aim
 | --- | --- |
 | Room geometry | Register a builder in [main.ts](src/main.ts) under `builders`. Each builder receives a named group and can return an update function. [room.ts](src/room.ts), [hearth.ts](src/hearth.ts), [tree.ts](src/tree.ts), [furniture.ts](src/furniture.ts) and [decorations.ts](src/decorations.ts) populate the room. |
 | Shared shapes and materials | [model.ts](src/model.ts) supplies geometry, textures and batching. [festive.ts](src/festive.ts) supplies reusable decorations. The floor is at `y = 0`. Positive Z points towards the camera. |
+| Letter to Santa | [letter.ts](src/letter.ts) controls the envelope, editor and moving parchment. [stationery.ts](src/stationery.ts) draws the paper and writing. [letterFlight.ts](src/letterFlight.ts) calculates the flight path and curl in seconds. |
+| Bedtime lighting | [lighting.ts](src/lighting.ts) connects the floor lamp to the room lights and the fairy lights from [festive.ts](src/festive.ts). [lampSwitch.ts](src/lampSwitch.ts) calculates the fade. The lamp shares button positioning with the toys and stays available with reduced motion. |
 | Room details | [curtains.ts](src/curtains.ts) dresses the window. [gingerbread.ts](src/gingerbread.ts) and [rockingHorse.ts](src/rockingHorse.ts) build interactive decorations. |
 | Shared decorations | [fir.ts](src/fir.ts) supplies needles for the tree and [greenery.ts](src/greenery.ts). [presents.ts](src/presents.ts) builds parcels for the room and Snowball Showdown. |
 | Winter window | [landscape.ts](src/landscape.ts) combines [winterSky.ts](src/winterSky.ts), [snowyFirs.ts](src/snowyFirs.ts) and [winterCottage.ts](src/winterCottage.ts) with the sleigh and snowfall. [aurora.ts](src/aurora.ts) sets the height of the northern lights over time. |
@@ -57,8 +59,11 @@ The companions and the Extreme elf use face paint and patterned clothing in the 
 ## Shared state
 
 - The wreath launches Snowball Showdown. The framed picture switches themes. The elf launches The Naughty Elf.
+- The letter uses a native dialogue. The current page keeps the draft in memory until the player sends it or reloads.
+  Vite bundles Dancing Script with the site. The [font licence](public/dancing-script-LICENSE.txt) ships with the build.
 - Flights, wrapping paper and garden travel set the `inert` property on `#menu-overlay` to disable room input.
-  The hidden state of `#elf-start` also controls the availability of toys, the globe and the theme switch.
+  The hidden state of `#elf-start` also controls the availability of toys, the floor lamp, the envelope, the globe and the theme switch.
+  The elf game restores full lighting while the lamp keeps its setting in memory.
   Check both the style rules and the game controller when changing the menu order.
 - Only the theme and train progress use `sessionStorage`. Both features work in memory when storage fails.
   The game controllers keep the current round in memory.

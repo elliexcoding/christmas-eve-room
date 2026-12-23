@@ -51,6 +51,21 @@
         <button id="elf-target" class="elf-figure" type="button" aria-label="Found the elf" hidden></button>
       </nav>
     </div>
+    <dialog id="letter" aria-labelledby="letter-title" aria-describedby="letter-hint">
+      <div id="parchment">
+        <canvas width="800" height="900" aria-hidden="true"></canvas>
+        <h1 id="letter-title" tabindex="-1" autofocus>Dear Santa,</h1>
+        <textarea aria-label="Your Christmas wish" maxlength="150" autocomplete="off" spellcheck="false">Please give each reindeer a carrot. I’ve left an extra one for Rudolph!</textarea>
+        <p>With love <span aria-hidden="true">♥</span></p>
+      </div>
+      <p id="letter-hint">Write your own wish in up to 150 characters.</p>
+      <div>
+        <button type="button" id="letter-back">Back</button>
+        <button type="button" id="letter-send">Send up the chimney</button>
+      </div>
+    </dialog>
+    <button type="button" id="letter-skip" hidden>Skip animation</button>
+    <p id="letter-status" role="status"></p>
     <button type="button" id="skip-flight" hidden>Skip flight</button>
     <button type="button" id="snow-skip" hidden>Skip animation</button>
     <section id="showdown" aria-label="Snowball Showdown" hidden>

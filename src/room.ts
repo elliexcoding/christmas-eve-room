@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { curtains } from './curtains'
-import { light } from './festive'
+import type { FairyLight } from './festive'
 import {
   batch,
   box,
@@ -209,7 +209,7 @@ function windowFrame(root: T.Group) {
   box(p, walnut, [3.84, 0.18, 0.44], [0, -2.08, 0.1], 0.02)
   curtains(p)
 }
-function ceiling(root: T.Group) {
+function ceiling(root: T.Group, light: FairyLight) {
   box(root, '#512619', [26, 0.28, 19], [0, 6.61, 7.6])
   for (let i = -4; i <= 4; i++) box(root, '#351819', [0.26, 0.38, 19], [i * 2, 6.37, 7.6], 0.03)
   for (const z of [1.8, 5.2, 8.7]) {
@@ -224,7 +224,7 @@ function ceiling(root: T.Group) {
     line(root, '#39291c', 0.016, cord)
   }
 }
-export function room(root: T.Group, wall: T.Material) {
+export function room(root: T.Group, wall: T.Material, light: FairyLight) {
   for (const [x, w, y, h] of [
     [-5.205, 15.59, 6, 12],
     [9.555, 6.89, 6, 12],
@@ -248,6 +248,6 @@ export function room(root: T.Group, wall: T.Material) {
   winterPainting(root)
   windowFrame(root)
   rug(root)
-  ceiling(root)
+  ceiling(root, light)
   batch(root)
 }

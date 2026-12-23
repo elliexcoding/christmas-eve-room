@@ -132,7 +132,7 @@ function lampOak() {
   return new T.MeshStandardMaterial({ map: grain, roughness: 0.72 })
 }
 
-function readingLamp(root: T.Group) {
+export function readingLamp(root: T.Group) {
   const p = group(root, [5.38, 0, -0.12])
   shadow(p, [0, 0.02, 0], 1.3, 1.04)
   const oak = lampOak()
@@ -156,13 +156,30 @@ function readingLamp(root: T.Group) {
   const bottom = 2.795
   const top = 3.49
   const shade = new T.CylinderGeometry(0.555, 0.605, top - bottom, 80, 1, true)
-  mesh(stand, shade, linenShade(), [0, (top + bottom) / 2, 0]).rotation.y = pi
+  const linen = linenShade()
+  mesh(stand, shade, linen, [0, (top + bottom) / 2, 0]).rotation.y = pi
   const binding = new T.MeshBasicMaterial({ color: '#e4b477' })
   for (const [r, y] of [[0.555, top], [0.605, bottom]]) {
     mesh(p, new T.TorusGeometry(r, 0.009, 8, 80), binding, [0, y, 0]).rotation.x = pi / 2
   }
-  glow(p, [0, 2.95, 0.64], 2.65, '#ffac55', 0.39)
-  place(p, new T.PointLight(0xffb863, 4.4, 3.9), [-0.1, 2.72, 0.59])
+  const halo = glow(p, [0, 2.95, 0.64], 2.65, '#ffac55', 0.39)
+  const lamp = place(p, new T.PointLight(0xffb863, 4.4, 3.9), [-0.1, 2.72, 0.59])
+  batch(p)
+  const intensity = lamp.intensity
+  const opacity = halo.material.opacity
+  const moonlit = new T.Color('#5868a0')
+  const rim = binding.color.clone()
+  const white = new T.Color()
+  return {
+    base: group(p, [0, 2.32, 0.08]),
+    label: 'Floor lamp', width: 1.36, height: 1.22,
+    setBrightness(level: number) {
+      linen.color.lerpColors(moonlit, white, level)
+      binding.color.copy(linen.color).multiply(rim)
+      halo.material.opacity = opacity * level
+      lamp.intensity = intensity * level
+    },
+  }
 }
 
 function footstool(root: T.Group) {
@@ -436,7 +453,6 @@ function table(root: T.Group) {
   return { wicks: [wick], lamp, cup }
 }
 export function furniture(root: T.Group, toys: Toy[]) {
-  readingLamp(root)
   footstool(root)
   armchair(root)
   const light = table(root)

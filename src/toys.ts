@@ -45,44 +45,54 @@ export function playOnce({ duration, pose, clicks = 1 }: Pick<Toy, 'duration' | 
   }
 }
 
+export function decorationButton(
+  menu: HTMLElement,
+  { base, width, height, label }: Pick<Toy, 'base' | 'width' | 'height' | 'label'>,
+) {
+  const button = document.createElement('button')
+  button.type = 'button'
+  const aspect = width / height
+  button.className = aspect > 2 ? 'toy wide' : 'toy'
+  button.setAttribute('aria-label', label)
+  button.hidden = true
+  menu.append(button)
+  const anchor = base.localToWorld(new T.Vector3(0, height / 2, 0))
+  const upperEdge = base.localToWorld(new T.Vector3(0, height, 0))
+  const centre = new T.Vector3()
+  const top = new T.Vector3()
+  function project(camera: T.Camera) {
+    centre.copy(anchor).project(camera)
+    top.copy(upperEdge).project(camera)
+    const pixels = (top.y - centre.y) * innerHeight
+    button.style.left = (1 + centre.x) * 50 + '%'
+    button.style.top = ((1 - centre.y) * innerHeight / 2).toFixed(1) + 'px'
+    button.style.width = (pixels * aspect).toFixed(1) + 'px'
+    button.style.height = pixels.toFixed(1) + 'px'
+  }
+  return { button, project }
+}
+
 export function toyButtons(toys: Toy[], camera: T.Camera, motion: MediaQueryList, redrawShadows: () => void) {
   const menu = document.querySelector<HTMLElement>('#menu-overlay')!
   const elfStart = document.querySelector<HTMLButtonElement>('#elf-start')!
-  const centre = new T.Vector3()
-  const top = new T.Vector3()
   const targets = toys.map(toy => {
-    const button = document.createElement('button')
-    button.type = 'button'
-    const aspect = toy.width / toy.height
-    button.className = aspect > 2 ? 'toy wide' : 'toy'
+    const { button, project } = decorationButton(menu, toy)
     if (toy.narrow) button.classList.add('narrow')
     if (toy.clicks) button.classList.add('repeat')
-    button.setAttribute('aria-label', toy.label)
-    button.hidden = true
-    menu.append(button)
     const animation = toy.playback ?? playOnce(toy)
     button.onclick = () => animation.play(performance.now() / 1000)
-    const anchor = toy.base.localToWorld(new T.Vector3(0, toy.height / 2, 0))
-    const upperEdge = toy.base.localToWorld(new T.Vector3(0, toy.height, 0))
-    return { toy, button, animation, anchor, upperEdge, aspect }
+    return { toy, button, animation, project }
   })
 
   return (seconds: number) => {
     const hidden = motion.matches || menu.inert || elfStart.hidden
-    for (const { toy, button, animation, anchor, upperEdge, aspect } of targets) {
+    for (const { toy, button, animation, project } of targets) {
       if (animation.update(seconds, !hidden)) {
         if (toy.castsShadow !== false) redrawShadows()
         if (button.ariaLabel !== toy.label) button.ariaLabel = toy.label
       }
       if (button.hidden !== hidden) button.hidden = hidden
-      if (hidden) continue
-      centre.copy(anchor).project(camera)
-      top.copy(upperEdge).project(camera)
-      const height = (top.y - centre.y) * innerHeight
-      button.style.left = (1 + centre.x) * 50 + '%'
-      button.style.top = ((1 - centre.y) * innerHeight / 2).toFixed(1) + 'px'
-      button.style.width = (height * aspect).toFixed(1) + 'px'
-      button.style.height = height.toFixed(1) + 'px'
+      if (!hidden) project(camera)
     }
   }
 }

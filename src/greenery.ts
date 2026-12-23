@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { light } from './festive'
+import type { FairyLight } from './festive'
 import { firNeedles } from './fir'
 import { ball, box, brass, gold, group, line, mesh, pi, randomSource, ruby, texture, type Point } from './model'
 
@@ -48,7 +48,7 @@ function berries(p: T.Group) {
   ball(p, berry, 0.169, [0.035, -0.147, 0.12])
 }
 
-function greenery(p: T.Group, path: (t: number) => Point, width: number, closed: boolean) {
+function greenery(p: T.Group, light: FairyLight, path: (t: number) => Point, width: number, closed: boolean) {
   const count = closed ? 48 : 54
   const random = randomSource(count)
   const stem = Array.from({ length: closed ? count : count + 1 }, (_, i) => path(i / count))
@@ -152,9 +152,9 @@ function wreathBow(p: T.Group) {
   box(bow, ruby, [0.195, 0.218, 0.2], [0, 0, 0.059], 0.084).rotation.z = -0.09
 }
 
-export function mantelGreenery(root: T.Group) {
+export function mantelGreenery(root: T.Group, light: FairyLight) {
   const wreath = group(root, [0, 4.47, -0.99])
-  greenery(wreath, t => [0.848 * Math.cos(t * 2 * pi), 0.848 * Math.sin(t * 2 * pi), 0], 0.26, true)
+  greenery(wreath, light, t => [0.848 * Math.cos(t * 2 * pi), 0.848 * Math.sin(t * 2 * pi), 0], 0.26, true)
   wreathBow(wreath)
-  greenery(root, t => [4.5 * t - 2.25, 3.099 - 0.17 * Math.sin(t * 3 * pi) ** 2, 0.602], 0.155, false)
+  greenery(root, light, t => [4.5 * t - 2.25, 3.099 - 0.17 * Math.sin(t * 3 * pi) ** 2, 0.602], 0.155, false)
 }
