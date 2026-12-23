@@ -1,10 +1,13 @@
 import * as T from 'three'
-import { ball, box, brass, cylinder, gold, group, line, mesh, pi, type Point, randomSource, texture } from './model'
+import { ball, box, brass, contactShadow, cylinder, gold, group, line, mesh, pi, type Point, randomSource, texture } from './model'
 
 const pleats = 4
 const heading = 2.23
 const topInner = 0.915
 const topOuter = 2.125
+const hemInner = 1.295
+const hemOuter = 2.36
+const panelZ = 0.61
 const drop = heading + 3.17
 const tieX = 2.25
 const tieY = -1.05
@@ -44,14 +47,14 @@ function panel(side: number) {
     const distance = above ? 1 - t / gather : (t - gather) / (1 - gather)
     // The inner edge sweeps out to the cord, then falls in a loose skirt.
     const spread = 1 - (1 - distance) ** (above ? 1.55 : 2)
-    const inner = T.MathUtils.lerp(tieX - 0.145, above ? topInner : 1.295, spread)
-    const outer = T.MathUtils.lerp(tieX + 0.145, above ? topOuter : 2.36, distance)
+    const inner = T.MathUtils.lerp(tieX - 0.145, above ? topInner : hemInner, spread)
+    const outer = T.MathUtils.lerp(tieX + 0.145, above ? topOuter : hemOuter, distance)
     const x = T.MathUtils.lerp(inner, outer, u)
     const drift = Math.sin(pi * u) * Math.sin(pi * distance) * Math.sin(9 * u + 4 * t + side)
     const phase = 2 * pi * pleats * u + drift
     const fold = Math.cos(phase)
     const depth = (0.054 + 0.064 * spread) * (0.8 + 0.2 * T.MathUtils.smoothstep(t, 0, 0.12))
-    const z = 0.61 + depth * (0.82 * fold + 0.18 * Math.sin(phase * 2))
+    const z = panelZ + depth * (0.82 * fold + 0.18 * Math.sin(phase * 2))
       + 0.09 * Math.sin(pi * distance)
     const y = heading - drop * t + 0.045 * fold * t ** 12
     position.setXYZ(i, side * x, y, z)
@@ -65,7 +68,7 @@ function panel(side: number) {
 }
 
 function tieback(p: T.Group, side: number) {
-  const tie = group(p, [side * tieX, tieY, 0.61])
+  const tie = group(p, [side * tieX, tieY, panelZ])
   // Wind two strands around the gathered cloth.
   for (const sign of [-1, 1]) {
     const path = Array.from({ length: 96 }, (_, i) => {
@@ -95,6 +98,8 @@ function tieback(p: T.Group, side: number) {
 
 export function curtains(p: T.Group) {
   const fabric = velvet()
+  const leftHem: Point = [-(hemInner + hemOuter) / 2, 0.012 - p.position.y, panelZ]
+  contactShadow(p, leftHem, hemOuter - hemInner, 0.4, 'box', 0.72)
   // The velvet hangs behind a shallow walnut pelmet that hides the track.
   box(p, '#53281d', [4.56, 0.065, 0.84], [0, heading + 0.04, 0.38], 0.012)
   box(p, '#824328', [4.6, 0.137, 0.09], [0, heading, 0.8], 0.016)
