@@ -1,6 +1,8 @@
 import * as T from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { place, group, type Update } from './model'
+import { santaLetter } from './letter'
+import { roomLighting } from './lighting'
 import { furniture } from './furniture'
 import { room } from './room'
 import { roomView } from './roomView'
@@ -33,18 +35,8 @@ scene.background = new T.Color('#171630')
 const pmrem = new T.PMREMGenerator(renderer)
 const studio = new RoomEnvironment()
 scene.environment = pmrem.fromScene(studio).texture
-scene.environmentIntensity = 0.115
 studio.dispose()
 pmrem.dispose()
-scene.add(new T.HemisphereLight(0xffddb9, 0xc36252, 0.36))
-const key = place(scene, new T.DirectionalLight(0xffcd91, 0.55), [-4, 7, 5])
-key.castShadow = true
-key.shadow.mapSize.set(2048, 2048)
-Object.assign(key.shadow.camera, { left: -9, right: 9, top: 8, bottom: -8, near: 0.1, far: 24 })
-key.shadow.camera.updateProjectionMatrix()
-key.shadow.normalBias = 0.019
-key.shadow.bias = -0.00025
-key.shadow.radius = 4
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 const windowLight = place(scene, new T.PointLight(0x87c4ff, 12, 7), [4.3, 3.1, -0.6])
 const updates: Update[] = []
@@ -56,10 +48,15 @@ function redrawShadows() {
 const theme = christmasTheme(scene, canvas, windowLight, motion, redrawShadows)
 const toys: Toy[] = []
 const shuffle = roomShuffle(redrawShadows)
+const view = roomView(motion, resize)
+const lighting = roomLighting(scene, camera, motion, scheduleFrame)
 const builders: Record<string, (root: T.Group) => Update | void> = {
-  room: (root) => room(root, theme.wall),
-  hearth: (root) => hearth(root, shuffle),
+  room: (root) => room(root, theme.wall, lighting.addFairyLight),
+  hearth: (root) => hearth(root, shuffle, lighting.addFairyLight),
   tree: (root) => tree(root, theme.space, toys, shuffle, scene.environment),
+  // Finish the letter flight before the lamp and toys check whether the menu is available.
+  letter: (root) => santaLetter(root, camera, motion, redrawShadows, view.centre),
+  floorLamp: lighting.floorLamp,
   furniture: (root) => furniture(root, toys),
   decorations: (root) => decorations(root, toys, shuffle, theme.space),
 }
@@ -72,7 +69,6 @@ for (const [name, build] of Object.entries(builders)) {
 updates.push(toyButtons(toys, camera, motion, redrawShadows))
 const pointer = new T.Vector2()
 const offset = new T.Vector2()
-const view = roomView(motion, resize)
 function sizeCanvas() {
   const { width: w, height: h, fov } = view.layout()
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(3500000 / (w * h))))

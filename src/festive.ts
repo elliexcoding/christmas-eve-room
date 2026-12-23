@@ -17,10 +17,28 @@ import {
 } from './model'
 
 const bulb = lit('#fff8bc')
+const glowOpacity = 0.79
 export function light(p: T.Group, at: Point, r = 0.036, finish = bulb) {
   ball(p, finish, r, at)
-  return glow(p, [at[0], at[1], at[2] + r], r * 14, '#ff9d2d', 0.79)
+  return glow(p, [at[0], at[1], at[2] + r], r * 14, '#ff9d2d', glowOpacity)
 }
+
+// Keep the room bulbs separate from the candle flames and the tree light show.
+export function fairyLights() {
+  const bulbs = bulb.clone()
+  const halos: T.SpriteMaterial[] = []
+  const unlit = new T.Color('#2d2934')
+  function add(p: T.Group, at: Point, radius: number) {
+    halos.push(light(p, at, radius, bulbs).material)
+  }
+  function setBrightness(level: number) {
+    bulbs.color.lerpColors(unlit, bulb.color, level)
+    for (const halo of halos) halo.opacity = glowOpacity * level
+  }
+  return { add, setBrightness }
+}
+
+export type FairyLight = ReturnType<typeof fairyLights>['add']
 
 export function star(p: T.Group, at: Point) {
   const r = 0.393

@@ -73,5 +73,10 @@ export function roomView(motion: MediaQueryList, resize: () => void) {
     flying = approach !== undefined
     if (range) viewport.scrollLeft = MathUtils.lerp(fraction, 0.5, approach ?? 0) * range
   }
-  return { layout, followFlight }
+  function centre() {
+    fraction = 0.5
+    viewport.scrollLeft = fraction * range
+    markView()
+  }
+  return { layout, followFlight, centre }
 }

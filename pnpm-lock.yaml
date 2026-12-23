@@ -185,6 +185,9 @@ importers:
 
   .:
     dependencies:
+      '@fontsource/dancing-script':
+        specifier: 5.3.1
+        version: 5.3.1
       three:
         specifier: 0.187.0
         version: 0.187.0
@@ -362,6 +365,9 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource/dancing-script@5.3.1':
+    resolution: {integrity: sha512-BwWzi5Q+zNZkjrGdO0Ttwjnp5VgM6O3tSyeiyZzZFhTmXI2l2CLC3cpqYwBnstcCYezylbgK6dJPbwur6NkW2Q==}
 
   '@playwright/test@1.66.1':
     resolution: {integrity: sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9VFLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA==}
@@ -719,6 +725,8 @@ snapshots:
 
   '@esbuild/win32-x64@0.25.12':
     optional: true
+
+  '@fontsource/dancing-script@5.3.1': {}
 
   '@playwright/test@1.66.1':
     dependencies:

@@ -18,7 +18,7 @@ import {
   type Point,
 } from './model'
 import type { RoomShuffle } from './shuffle'
-import { candlelight, candles, stockings } from './festive'
+import { candlelight, candles, stockings, type FairyLight } from './festive'
 import { mantelGreenery } from './greenery'
 
 function sandstone() {
@@ -273,14 +273,14 @@ function fire(root: T.Group) {
     halo.material.opacity = 0.45 + flicker * 0.27
   }
 }
-export function hearth(root: T.Group, shuffle: RoomShuffle) {
+export function hearth(root: T.Group, shuffle: RoomShuffle, light: FairyLight) {
   const fixed = group(root)
   masonry(fixed)
   logs(fixed)
   const socks = stockings(root)
   for (const sock of socks) batch(sock)
   shuffle.swap('greenSock', socks[1], 'redSock', socks[2])
-  mantelGreenery(fixed)
+  mantelGreenery(fixed, light)
   const lights = [-1.63, 1.63].map((x) => candles(fixed, x, 3.12, 0.04))
   batch(fixed)
   const updateCandles = lights.map(candlelight)

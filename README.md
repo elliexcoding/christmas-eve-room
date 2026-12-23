@@ -21,7 +21,7 @@ Reduced motion stops idle animation and camera movement. The snowball clock stil
 
 Run `pnpm test` for the Node.js tests.
 Before the first browser test, run `pnpm exec playwright install --only-shell chromium`.
-Run `pnpm run check` for the Node.js tests, type checks, GitHub Pages build and both game tests in Chromium.
+Run `pnpm run check` for the Node.js tests, type checks, GitHub Pages build and the browser tests in Chromium.
 See the [development guide](AGENTS.md) for the repository map and [quality checks](docs/harness/quality-gates.md).
 
 Run `pnpm run build` to check the types and build the site in `dist/`.
@@ -36,6 +36,26 @@ Select **Full room** to see everything at once. Select any of the other views to
 Both games start at the fireplace. You can change views while you search for the elf.
 **Show me** brings his hiding place into view. Snowball Showdown always fits the screen.
 Turn your phone to landscape to see the whole room without the view buttons.
+
+## Send a letter to Santa
+
+Select the envelope with the red seal to the left of the fire. On a phone, choose **Fire**.
+Use the example letter or select the cursive text to write a wish of up to 150 characters.
+**Back** closes the letter and keeps your draft until you send it or reload the page.
+
+Select **Send up the chimney**. The parchment rolls up and flies up the chimney with a trail of golden stars.
+Select **Skip animation** or press Escape to finish immediately. Reduced motion skips the flight.
+The delivery happens inside the game. The site sends no words over the network and clears your wish after delivery.
+
+## Dim the room for bedtime
+
+Select the floor lamp beside the armchair. On a phone, choose **Window** to find it.
+The lamp and fairy lights fade out. The fire, candles, moonlight and tree lights still light the room.
+Select the lamp again to bring the lights back. You can also use Tab and Enter.
+With reduced motion, the lighting changes immediately.
+
+The lamp keeps its setting when you change themes. The Naughty Elf uses normal lighting until you end the game.
+Reloading the page switches the lamp on.
 
 ## Play with the decorations
 
