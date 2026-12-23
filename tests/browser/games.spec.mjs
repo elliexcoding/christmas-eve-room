@@ -5,6 +5,7 @@ test.afterEach(async ({ page }) => {
 })
 
 test('The Naughty Elf reveals the elf, starts a new round and restores focus', async ({ page }) => {
+  await page.clock.install({ time: 0 })
   await page.goto('./')
   const start = page.getByRole('button', { name: 'Play The Naughty Elf' })
   const hint = page.getByRole('button', { name: 'Hint', exact: true })
@@ -13,8 +14,12 @@ test('The Naughty Elf reveals the elf, starts a new round and restores focus', a
   await hint.click()
   await page.getByRole('button', { name: 'Show me' }).click()
   await expect(page.getByRole('button', { name: 'Found the elf' })).toBeFocused()
+  // A slow render can outlast the two-second message before Playwright reads it.
+  await page.clock.pauseAt(60_000)
   await page.keyboard.press('Enter')
   await expect(page.getByRole('status')).toContainText('You found me!')
+  await page.clock.fastForward(2000)
+  await page.clock.resume()
 
   await expect(hint).toBeVisible()
   await expect(page.getByRole('region', { name: 'The Naughty Elf' })).toBeFocused()

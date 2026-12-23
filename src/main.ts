@@ -3,6 +3,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { place, group, type Update } from './model'
 import { furniture } from './furniture'
 import { room } from './room'
+import { roomView } from './roomView'
 import { christmasTheme } from './theme'
 import { hearth } from './hearth'
 import { tree } from './tree'
@@ -71,23 +72,25 @@ for (const [name, build] of Object.entries(builders)) {
 updates.push(toyButtons(toys, camera, motion, redrawShadows))
 const pointer = new T.Vector2()
 const offset = new T.Vector2()
-function resize() {
-  const { clientWidth: w, clientHeight: h } = canvas
-  const aspect = w / h
+const view = roomView(motion, resize)
+function sizeCanvas() {
+  const { width: w, height: h, fov } = view.layout()
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(3500000 / (w * h))))
   renderer.setSize(w, h, false)
-  camera.aspect = aspect
-  // Fit the room width in portrait. Keep the wreath and the open book in view on wide screens.
-  const width = T.MathUtils.mapLinear(T.MathUtils.clamp(aspect, 0.55, 1.5), 0.55, 1.5, 12.3, 13.35)
-  camera.fov = T.MathUtils.radToDeg(2 * Math.atan(Math.max(0.338, width / (2 * 12 * aspect))))
+  camera.aspect = w / h
+  camera.fov = fov
   camera.updateProjectionMatrix()
+}
+function resize() {
+  sizeCanvas()
+  scheduleFrame()
 }
 function renderRoom(seconds: number, journey = 0) {
   const { x, y } = offset
   camera.position.set(x * 0.32, 3.6 + y * 0.17, 12)
   camera.lookAt(0, 2.05, 0)
   if (journey || camera.zoom !== 1) approachWindow(camera, journey)
-  theme.fly(camera, seconds)
+  view.followFlight(theme.fly(camera, seconds))
   camera.updateMatrixWorld()
   theme.update(camera, seconds)
   updateElf(camera, seconds)
@@ -120,17 +123,22 @@ function scheduleFrame() {
 }
 
 canvas.addEventListener('pointermove', (e) => {
-  if (motion.matches) return
+  if (motion.matches || e.pointerType === 'touch') return
   pointer.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2)
 })
 canvas.addEventListener('pointerleave', () => pointer.set(0, 0))
 window.addEventListener('resize', () => {
   resize()
-  scheduleFrame()
+  // Recheck keyboard focus after the first frame projects the buttons for the new orientation.
+  const focused = document.activeElement
+  if (focused?.matches('#menu-overlay > button:focus-visible, #elf-target.marked')) {
+    requestAnimationFrame(() => {
+      if (focused === document.activeElement) focused.scrollIntoView({ inline: 'center', block: 'nearest' })
+    })
+  }
 })
 document.addEventListener('visibilitychange', scheduleFrame)
 motion.addEventListener('change', scheduleFrame)
 const updateElf = elfGame(scene, scheduleFrame, theme.space, shuffle)
-const showdown = snowballGame(scene, renderer, motion, scheduleFrame)
+const showdown = snowballGame(scene, renderer, motion, scheduleFrame, sizeCanvas)
 resize()
-scheduleFrame()

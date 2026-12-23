@@ -34,6 +34,7 @@ Check the browser console for errors. Record the browser, dimensions and any ste
 | Change | What to verify |
 | --- | --- |
 | Scene, camera or lighting | Fire stays inside the arch. Snow stays outside. Buttons follow their objects after resize. With reduced motion, the idle room stays still. |
+| Portrait room | Swipe across the room. Try each view button and the toys at both ends. Reveal an elf outside the current view. Rotate the screen and return from both games. Check that the controls still match the objects. |
 | Theme or toys | Try a toy with the pointer and keyboard. Interrupt it with a flight. Skip both flight directions. Check focus, shadows and the final toy position. |
 | Elf or scenery | Check every hiding place in both themes. In Legendary, move the pointer and check that the paint stays fixed. Use **Show me** to reveal the face and gold bell. Check both during the search on other levels. Select each figure separately. End the game and check that the layout returns. |
 | Elf controls | Use Tab and Shift+Tab before and after a hint. Hidden figures stay outside the Tab order. Use **Show me**, then Enter. Repeat in the next round. |

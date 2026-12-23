@@ -27,6 +27,16 @@ See the [development guide](AGENTS.md) for the repository map and [quality check
 Run `pnpm run build` to check the types and build the site in `dist/`.
 Run `pnpm run preview` to serve that build locally.
 
+## Explore the room on a phone
+
+On narrow portrait screens, the room opens at the fireplace. Swipe sideways to explore.
+Select **Tree**, **Fire** or **Window** to move directly to that part of the room.
+Select **Full room** to see everything at once. Select any of the other views to look closer again.
+
+Both games start at the fireplace. You can change views while you search for the elf.
+**Show me** brings his hiding place into view. Snowball Showdown always fits the screen.
+Turn your phone to landscape to see the whole room without the view buttons.
+
 ## Play with the decorations
 
 Select the rocking horse, nutcracker, train, gingerbread house or teddy bear. You can also use Tab and Enter.

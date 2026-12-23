@@ -79,7 +79,7 @@ export function toyButtons(toys: Toy[], camera: T.Camera, motion: MediaQueryList
       centre.copy(anchor).project(camera)
       top.copy(upperEdge).project(camera)
       const height = (top.y - centre.y) * innerHeight
-      button.style.left = ((1 + centre.x) * innerWidth / 2).toFixed(1) + 'px'
+      button.style.left = (1 + centre.x) * 50 + '%'
       button.style.top = ((1 - centre.y) * innerHeight / 2).toFixed(1) + 'px'
       button.style.width = (height * aspect).toFixed(1) + 'px'
       button.style.height = height.toFixed(1) + 'px'
