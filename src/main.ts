@@ -4,6 +4,7 @@ import { place, group, type Update } from './model'
 import { santaLetter } from './letter'
 import { roomLighting } from './lighting'
 import { furniture } from './furniture'
+import { radio } from './radio'
 import { room } from './room'
 import { roomView } from './roomView'
 import { christmasTheme } from './theme'
@@ -58,6 +59,7 @@ const builders: Record<string, (root: T.Group) => Update | void> = {
   letter: (root) => santaLetter(root, camera, motion, redrawShadows, view.centre),
   floorLamp: lighting.floorLamp,
   furniture: (root) => furniture(root, toys),
+  radio: (root) => radio(root, camera, motion, scheduleFrame),
   decorations: (root) => decorations(root, toys, shuffle, theme.space),
 }
 for (const [name, build] of Object.entries(builders)) {
