@@ -61,6 +61,8 @@ Reloading the page switches the lamp on.
 
 Select the rocking horse, nutcracker, train, gingerbread house or teddy bear. You can also use Tab and Enter.
 Select a present to make the parcels jump in turn. Select the books on the shelves to start a golden wave.
+Select the radio on top of the bookcase to light the dial and send golden musical notes into the air.
+The radio stays silent. With reduced motion, the notes stay still until the dial goes dark.
 Select the open storybook to see a paper cottage and Christmas tree unfold from the pages.
 Select the hot chocolate to see steam rise from the cup.
 Select the star on top of the tree three times. The lights flash “Merry Christmas” in Morse code.

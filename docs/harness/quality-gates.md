@@ -11,7 +11,7 @@ On Linux, use `pnpm exec playwright install --with-deps --only-shell chromium` t
 | --- | --- |
 | `pnpm exec node --test tests/showdown.test.mjs` | Runs one suite during development. Substitute the relevant test file. |
 | `pnpm test` | Runs the Node.js tests, including the guide links and the difficulty buttons in [index.html](../../index.html). |
-| `pnpm run test:browser` | Checks TypeScript, builds the site and runs the [game tests](../../tests/browser/games.spec.mjs), [lamp test](../../tests/browser/lamp.spec.mjs) and [letter tests](../../tests/browser/letter.spec.mjs) in Chromium. |
+| `pnpm run test:browser` | Checks TypeScript, builds the site and runs the [game tests](../../tests/browser/games.spec.mjs), [lamp test](../../tests/browser/lamp.spec.mjs), [radio test](../../tests/browser/radio.spec.mjs) and [letter tests](../../tests/browser/letter.spec.mjs) in Chromium. |
 | `pnpm run check` | Runs `pnpm test` and `pnpm run test:browser`. |
 | `git diff --check` | Reports no whitespace errors in unstaged changes. Use `git diff --cached --check` for staged changes. |
 
@@ -19,6 +19,7 @@ Playwright serves the build at `http://127.0.0.1:4173/christmas-eve-room/`. Keep
 The game and lamp tests use Easy with reduced motion. The elf test checks hints, a find and the next round in landscape.
 The snowball test checks scoring, pause, resume and ducking in portrait.
 Both game tests check keyboard focus on exit. The lamp test checks the lighting before and after the elf game. The letter tests cover editing, reduced motion, skipping and a late frame.
+The radio test checks the dial, still notes and automatic reset. It also checks for media and external requests.
 All tests report uncaught page errors.
 Check animations, visual alignment and other levels manually when affected.
 
